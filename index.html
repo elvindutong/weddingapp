@@ -78,9 +78,9 @@
       display: flex;
       justify-content: center;
       min-height: 100vh;
+      overscroll-behavior-y: contain;
     }
 
-    /* Mobile App Shell */
     #app-shell {
       width: 100%;
       max-width: 440px;
@@ -123,6 +123,17 @@
       animation: pulseRing 1.4s infinite ease-in-out;
     }
 
+    @keyframes buzzShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px) rotate(-2deg); }
+      40% { transform: translateX(8px) rotate(2deg); }
+      60% { transform: translateX(-6px) rotate(-1deg); }
+      80% { transform: translateX(6px) rotate(1deg); }
+    }
+    .animate-buzz-shake {
+      animation: buzzShake 0.45s ease-in-out infinite;
+    }
+
     @keyframes fadeSlideUp {
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
@@ -140,6 +151,11 @@
       pointer-events: none;
     }
 
+    #ptr-indicator {
+      transition: height 0.2s ease, opacity 0.2s ease;
+      overflow: hidden;
+    }
+
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -152,7 +168,7 @@
 <body>
   <div id="app-shell">
     <!-- =====================================================================
-         WEDDING SPLASH SCREEN (Shows on App Launch)
+         WEDDING SPLASH SCREEN
          ===================================================================== -->
     <div id="splash-screen" onclick="hideSplashScreen()" class="fixed inset-0 z-[60] flex flex-col items-center justify-center p-6 text-white text-center cursor-pointer" style="background: linear-gradient(155deg, #1a2b4c 0%, #283d6b 55%, #8f2d47 100%);">
       <div class="w-28 h-28 rounded-3xl flex items-center justify-center mb-5 shadow-2xl border-2 border-amber-300/70 animate-alarm-ring" style="background: rgba(255,255,255,0.12); backdrop-filter: blur(8px);">
@@ -176,66 +192,78 @@
         🚐 Van No. 1 • Immediate Family Itinerary
       </div>
       <div class="mt-10 text-[11px] text-white/60">
-        Loading your schedule... (tap to enter)
+        Loading live wedding sync... (tap to enter)
       </div>
     </div>
 
     <!-- =====================================================================
-         TOP HEADER (Wedding Title, Music Mute, Battery, Ceremony Silent Mode)
+         TOP HEADER (Wedding Title, Refresh, Music, Battery, Silent Mode)
          ===================================================================== -->
     <header class="sticky top-0 z-30 px-4 pt-3 pb-3 border-b" style="background-color: var(--bg-card); border-color: var(--border-soft);">
       <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold shadow-sm shrink-0" style="background: linear-gradient(135deg, #1a2b4c, #b84a62);">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-9 h-9 rounded-full flex items-center justify-center text-white font-bold shadow-sm shrink-0" style="background: linear-gradient(135deg, #1a2b4c, #b84a62);">
             💍
           </div>
           <div class="min-w-0">
-            <h1 id="header-event-title" class="font-serif-wedding font-bold text-base leading-tight truncate">
+            <h1 id="header-event-title" class="font-serif-wedding font-bold text-sm leading-tight truncate">
               Ian &amp; Trixanne
             </h1>
-            <p class="text-xs text-muted truncate">
+            <p class="text-[11px] text-muted truncate">
               <span id="header-user-badge">Guest</span> • <span id="header-points" class="font-semibold text-amber-600">0 pts</span>
             </p>
           </div>
         </div>
 
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button onclick="toggleMusicMute()" id="header-music-btn" class="px-2 py-1 rounded-full text-xs font-semibold flex items-center gap-1 soft-box" title="Mute / Unmute Wedding Music">
+        <div class="flex items-center gap-1 shrink-0">
+          <button onclick="manualRefreshData()" id="header-refresh-btn" class="px-2 py-1 rounded-full text-xs font-bold soft-box active:scale-95" title="Manual Refresh">
+            🔄
+          </button>
+
+          <button onclick="toggleMusicMute()" id="header-music-btn" class="px-2 py-1 rounded-full text-xs font-semibold soft-box" title="Mute / Unmute Wedding Music">
             <span id="header-music-icon">🎵</span>
           </button>
 
-          <button onclick="openBatteryInfo()" id="battery-pill" class="px-2 py-1 rounded-full text-xs font-semibold flex items-center gap-1 soft-box" title="Phone Battery Status">
+          <button onclick="openBatteryInfo()" id="battery-pill" class="px-2 py-1 rounded-full text-[11px] font-semibold flex items-center gap-0.5 soft-box" title="Phone Battery Status">
             <span id="battery-icon">🔋</span>
             <span id="battery-level">--%</span>
           </button>
 
-          <button onclick="toggleCeremonySilentMode()" id="silent-mode-btn" class="px-2.5 py-1 rounded-full text-xs font-bold flex items-center gap-1 transition-all border" title="Ceremony Silent Mode">
+          <button onclick="toggleCeremonySilentMode()" id="silent-mode-btn" class="px-2 py-1 rounded-full text-[11px] font-bold flex items-center gap-0.5 transition-all border" title="Ceremony Silent Mode">
             <span id="silent-mode-icon">🔔</span>
             <span id="silent-mode-label">Sound</span>
           </button>
         </div>
       </div>
 
-      <!-- Standalone Offline / Online Status Bar -->
-      <div id="network-status-bar" class="mt-2 px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center justify-between transition-all bg-emerald-100 text-emerald-900">
-        <span id="network-status-text">🟢 Standalone Ready • Alarms &amp; Checklists work 100% offline</span>
-        <span id="network-chat-badge" class="px-2 py-0.5 rounded-full bg-white/70 text-[10px]">Chat Online</span>
+      <!-- LIVE REAL-TIME SYNC & ACTIVE USERS BAR -->
+      <div id="network-status-bar" onclick="openDiagnosticsFromBar()" class="mt-2 px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center justify-between transition-all bg-amber-100 text-amber-900 cursor-pointer">
+        <span id="network-status-text" class="truncate flex items-center gap-1.5">
+          <span class="inline-block w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+          Connecting to Live Sync...
+        </span>
+        <span id="network-chat-badge" class="px-2 py-0.5 rounded-full bg-white/80 text-[10px] shrink-0 ml-1">0 Online</span>
       </div>
 
       <!-- Ceremony Silent Mode Active Banner -->
       <div id="silent-banner" class="hidden mt-2 px-3 py-1.5 rounded-xl bg-rose-100 text-rose-900 text-xs font-semibold flex items-center justify-between">
-        <span>🤫 Ceremony Silent Mode ON — Alarms will show quietly</span>
+        <span>🤫 Ceremony Silent Mode ON — Alarms &amp; Buzzes show quietly</span>
         <button onclick="toggleCeremonySilentMode()" class="underline font-bold ml-2">Off</button>
       </div>
     </header>
 
+    <!-- PULL-TO-REFRESH VISUAL INDICATOR -->
+    <div id="ptr-indicator" style="height: 0px; opacity: 0;" class="flex items-center justify-center text-xs font-bold text-muted bg-amber-50/70 border-b border-amber-200/50">
+      <span id="ptr-text">↓ Pull down to refresh live data</span>
+    </div>
+
     <!-- =====================================================================
-         MAIN SCROLLABLE CONTENT AREA
+         MAIN SCROLLABLE CONTENT AREA (Supports Swipe-Down Pull-to-Refresh)
          ===================================================================== -->
-    <main class="flex-1 overflow-y-auto px-4 pt-4 pb-24 space-y-4">
+    <main id="main-scroll" class="flex-1 overflow-y-auto px-4 pt-4 pb-24 space-y-4">
 
       <!-- ===================================================================
-           TAB 1: SCHEDULE & CHECK-IN (Default Home)
+           TAB 1: SCHEDULE & CALENDAR VIEW
            =================================================================== -->
       <section id="tab-schedule" class="tab-panel space-y-4">
         <div class="rounded-2xl p-4 text-white shadow-md relative overflow-hidden" style="background: linear-gradient(135deg, #1a2b4c 0%, #2c4373 60%, #b84a62 100%);">
@@ -300,6 +328,32 @@
           </div>
         </div>
 
+        <!-- Schedule View Switcher (List vs Calendar View) -->
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-bold">📅 Wedding Itinerary</h3>
+          <div class="flex rounded-xl p-1 soft-box text-xs font-bold">
+            <button onclick="setScheduleView('list')" id="sched-view-list" class="px-3 py-1 rounded-lg bg-white text-slate-900 shadow-sm">📋 List</button>
+            <button onclick="setScheduleView('calendar')" id="sched-view-calendar" class="px-3 py-1 rounded-lg text-muted">🗓️ Calendar</button>
+          </div>
+        </div>
+
+        <!-- CALENDAR VIEW (January 2027 Interactive Grid) -->
+        <div id="schedule-calendar-view" class="hidden card p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-serif-wedding font-bold text-sm">January 2027</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">Tap Jan 8, 9, or 10</span>
+          </div>
+          <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-muted">
+            <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+          </div>
+          <div id="calendar-grid" class="grid grid-cols-7 gap-1 text-center text-xs"></div>
+          <div class="flex items-center justify-center gap-3 text-[10px] text-muted pt-1 border-t" style="border-color: var(--border-soft);">
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#1a2b4c]"></span>Jan 8 Travel</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#b84a62]"></span>Jan 9 Wedding</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#2f6838]"></span>Jan 10 Checkout</span>
+          </div>
+        </div>
+
         <!-- Day Selector Tabs -->
         <div class="grid grid-cols-3 gap-2">
           <button onclick="selectDay('jan8')" id="day-btn-jan8" class="py-2.5 px-2 rounded-xl text-xs font-bold border-2 transition text-center">
@@ -333,7 +387,7 @@
       </section>
 
       <!-- ===================================================================
-           TAB 2: CHECKLISTS (Shared Wedding + Personal Prep)
+           TAB 2: CHECKLISTS & KANBAN BOARD
            =================================================================== -->
       <section id="tab-checklists" class="tab-panel hidden space-y-4">
         <div class="card p-3.5">
@@ -344,47 +398,127 @@
           <div class="w-full h-3 rounded-full soft-box overflow-hidden">
             <div id="quest-progress-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: linear-gradient(90deg, #c99a3b, #b84a62);"></div>
           </div>
-          <p class="text-[11px] text-muted mt-1.5">Check off tasks &amp; arrive on time to earn points!</p>
-        </div>
-
-        <div class="card p-3.5 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold">💍 Wedding Group Checklist</h3>
-            <span class="text-[11px] text-muted">Live Updates</span>
-          </div>
-          <div id="shared-checklist-items" class="space-y-2"></div>
-
-          <div id="bride-add-checklist-box" class="flex gap-2 pt-1">
-            <input id="new-shared-task" type="text" placeholder="Bride/Admin: Add group task..." class="flex-1 px-3 py-2 rounded-xl text-xs border outline-none" style="background: var(--bg-soft); border-color: var(--border-soft);" />
-            <button onclick="addSharedTask()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white" style="background-color: var(--accent-secondary);">Add</button>
+          <div class="flex items-center justify-between mt-2.5">
+            <p class="text-[11px] text-muted">Move tasks across columns or check off!</p>
+            <div class="flex rounded-xl p-1 soft-box text-[11px] font-bold shrink-0">
+              <button onclick="setChecklistView('list')" id="chk-view-list" class="px-2.5 py-1 rounded-lg bg-white text-slate-900 shadow-sm">☑️ List</button>
+              <button onclick="setChecklistView('kanban')" id="chk-view-kanban" class="px-2.5 py-1 rounded-lg text-muted">🗂️ Kanban</button>
+            </div>
           </div>
         </div>
 
-        <div class="card p-3.5 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold">🎒 My Personal Prep List</h3>
-            <span class="text-[11px] text-muted">Saved on phone</span>
+        <!-- KANBAN VIEW (To Do | Doing | Done — Live Synced!) -->
+        <div id="checklist-kanban-view" class="hidden space-y-3">
+          <div class="card p-3.5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold">🗂️ Live Wedding Kanban Board</h3>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Realtime</span>
+            </div>
+            <div class="flex gap-2.5 overflow-x-auto pb-2 snap-x">
+              <!-- Column 1: To Do -->
+              <div class="min-w-[235px] w-[235px] snap-start soft-box p-2.5 space-y-2 shrink-0">
+                <div class="flex items-center justify-between text-xs font-extrabold">
+                  <span>📝 To Do</span>
+                  <span id="kb-count-todo" class="px-1.5 py-0.5 rounded-full bg-white text-[10px]">0</span>
+                </div>
+                <div id="kb-col-todo" class="space-y-2 min-h-[80px]"></div>
+              </div>
+              <!-- Column 2: In Progress -->
+              <div class="min-w-[235px] w-[235px] snap-start soft-box p-2.5 space-y-2 shrink-0">
+                <div class="flex items-center justify-between text-xs font-extrabold text-amber-700">
+                  <span>⏳ In Progress</span>
+                  <span id="kb-count-doing" class="px-1.5 py-0.5 rounded-full bg-white text-[10px]">0</span>
+                </div>
+                <div id="kb-col-doing" class="space-y-2 min-h-[80px]"></div>
+              </div>
+              <!-- Column 3: Done -->
+              <div class="min-w-[235px] w-[235px] snap-start soft-box p-2.5 space-y-2 shrink-0">
+                <div class="flex items-center justify-between text-xs font-extrabold text-emerald-700">
+                  <span>✅ Done</span>
+                  <span id="kb-count-done" class="px-1.5 py-0.5 rounded-full bg-white text-[10px]">0</span>
+                </div>
+                <div id="kb-col-done" class="space-y-2 min-h-[80px]"></div>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <input id="new-kanban-task" type="text" placeholder="Add Kanban wedding task..." class="flex-1 px-3 py-2 rounded-xl text-xs border outline-none" style="background: var(--bg-soft); border-color: var(--border-soft);" />
+              <button onclick="addSharedTask('new-kanban-task')" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white" style="background-color: var(--accent-secondary);">Add</button>
+            </div>
           </div>
-          <div id="personal-checklist-items" class="space-y-2"></div>
-          <div class="flex gap-2 pt-1">
-            <input id="new-personal-task" type="text" placeholder="Add personal item (e.g. Gown, ID)..." class="flex-1 px-3 py-2 rounded-xl text-xs border outline-none" style="background: var(--bg-soft); border-color: var(--border-soft);" />
-            <button onclick="addPersonalTask()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white" style="background-color: var(--accent-primary);">Add</button>
+        </div>
+
+        <!-- LIST VIEW -->
+        <div id="checklist-list-view" class="space-y-4">
+          <div class="card p-3.5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold">💍 Wedding Group Checklist</h3>
+              <span class="text-[11px] text-muted">Live Updates</span>
+            </div>
+            <div id="shared-checklist-items" class="space-y-2"></div>
+
+            <div id="bride-add-checklist-box" class="flex gap-2 pt-1">
+              <input id="new-shared-task" type="text" placeholder="Add live group task..." class="flex-1 px-3 py-2 rounded-xl text-xs border outline-none" style="background: var(--bg-soft); border-color: var(--border-soft);" />
+              <button onclick="addSharedTask('new-shared-task')" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white" style="background-color: var(--accent-secondary);">Add</button>
+            </div>
+          </div>
+
+          <div class="card p-3.5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold">🎒 My Personal Prep List</h3>
+              <span class="text-[11px] text-muted">Saved on phone</span>
+            </div>
+            <div id="personal-checklist-items" class="space-y-2"></div>
+            <div class="flex gap-2 pt-1">
+              <input id="new-personal-task" type="text" placeholder="Add personal item (e.g. Gown, ID)..." class="flex-1 px-3 py-2 rounded-xl text-xs border outline-none" style="background: var(--bg-soft); border-color: var(--border-soft);" />
+              <button onclick="addPersonalTask()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white" style="background-color: var(--accent-primary);">Add</button>
+            </div>
           </div>
         </div>
       </section>
 
       <!-- ===================================================================
-           TAB 3: TEAM MONITOR & TIMESTAMPED CHAT
+           TAB 3: LIVE DASHBOARD, BUZZ ALERTS & REAL-TIME CHAT
            =================================================================== -->
       <section id="tab-team" class="tab-panel hidden space-y-4">
+        <!-- LIVE WEDDING DASHBOARD KPI CARDS -->
         <div class="card p-3.5 space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold">👀 Live Family &amp; Van Monitor</h3>
-            <span id="active-count-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">0 Active</span>
+            <h3 class="text-sm font-bold">📊 Live Wedding Dashboard</h3>
+            <button onclick="openBuzzModal('ALL', 'Everyone')" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold shadow-sm active:scale-95 flex items-center gap-1">
+              🔔 Buzz Everyone
+            </button>
+          </div>
+
+          <div class="grid grid-cols-4 gap-2 text-center">
+            <div class="soft-box p-2">
+              <div id="dash-online-now" class="text-lg font-extrabold text-emerald-600">0</div>
+              <div class="text-[10px] font-bold text-muted">Online Now</div>
+            </div>
+            <div class="soft-box p-2">
+              <div id="dash-ready-count" class="text-lg font-extrabold text-blue-600">0</div>
+              <div class="text-[10px] font-bold text-muted">Ready/Here</div>
+            </div>
+            <div class="soft-box p-2">
+              <div id="dash-low-batt" class="text-lg font-extrabold text-rose-600">0</div>
+              <div class="text-[10px] font-bold text-muted">Low Batt</div>
+            </div>
+            <div class="soft-box p-2">
+              <div id="dash-snoozes" class="text-lg font-extrabold text-amber-600">0</div>
+              <div class="text-[10px] font-bold text-muted">Snoozes</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LIVE ACTIVE USERS & FAMILY MONITOR -->
+        <div class="card p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold">👀 Active Users &amp; Family Monitor</h3>
+            <span id="active-count-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">0 Joined</span>
           </div>
 
           <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
             <button onclick="filterTeam('all')" id="filter-all" class="px-3 py-1 rounded-full text-xs font-bold shrink-0 bg-slate-800 text-white">All</button>
+            <button onclick="filterTeam('online')" id="filter-online" class="px-3 py-1 rounded-full text-xs font-bold shrink-0 soft-box">🟢 Active Now</button>
             <button onclick="filterTeam('bride')" id="filter-bride" class="px-3 py-1 rounded-full text-xs font-bold shrink-0 soft-box">Bride's Team</button>
             <button onclick="filterTeam('groom')" id="filter-groom" class="px-3 py-1 rounded-full text-xs font-bold shrink-0 soft-box">Groom's Team</button>
             <button onclick="filterTeam('van1')" id="filter-van1" class="px-3 py-1 rounded-full text-xs font-bold shrink-0 soft-box">Van No. 1</button>
@@ -393,6 +527,7 @@
           <div id="team-member-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
         </div>
 
+        <!-- REAL-TIME WEDDING GROUP CHAT -->
         <div class="card p-3.5 space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-bold">💬 Wedding Group Chat</h3>
@@ -422,7 +557,7 @@
       </section>
 
       <!-- ===================================================================
-           TAB 4: TOOLS, SETTINGS & SUPERADMIN PANEL
+           TAB 4: TOOLS, SETTINGS & FULL SYSTEM TEST CENTER
            =================================================================== -->
       <section id="tab-tools" class="tab-panel hidden space-y-4">
         <!-- Profile & Role Card -->
@@ -431,9 +566,25 @@
             <div class="text-xs text-muted">Logged in as</div>
             <div id="settings-profile-name" class="font-bold text-sm truncate">--</div>
             <div id="settings-profile-role" class="text-xs text-rose-600 font-semibold">--</div>
-            <div class="text-[10px] text-muted mt-1 break-all">Sync ID: <span id="settings-user-id" class="font-mono">Offline / Local</span></div>
+            <div class="text-[10px] text-muted mt-1 break-all">Sync ID: <span id="settings-user-id" class="font-mono">Connecting...</span></div>
           </div>
           <button onclick="openOnboardingModal()" class="px-3 py-1.5 rounded-xl text-xs font-bold soft-box shrink-0">Change Role</button>
+        </div>
+
+        <!-- FULL APP SYSTEM TEST & DIAGNOSTICS CENTER -->
+        <div id="diagnostics-card" class="card p-3.5 space-y-3 border-2 border-blue-400/60">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold">🧪 Full App Test &amp; Live Diagnostics</h3>
+              <p class="text-[11px] text-muted">Check why users/messages aren't syncing &amp; test all modules</p>
+            </div>
+            <button onclick="runFullSystemDiagnostics()" class="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold active:scale-95 shrink-0">
+              ▶ Run Test
+            </button>
+          </div>
+          <div id="diagnostics-results" class="soft-box p-2.5 space-y-1.5 text-[11px]">
+            <div class="text-muted text-center py-1">Tap <strong>▶ Run Test</strong> to verify Firebase Auth, Live Read/Write, Buzz, Offline Storage, Audio &amp; GPS.</div>
+          </div>
         </div>
 
         <!-- Alarm Mode, Music & Presets -->
@@ -522,7 +673,7 @@
 
           <div class="grid grid-cols-2 gap-2 text-xs">
             <button onclick="triggerAlarmOverlay('6:00 AM Wake-Up & HMUA', 'Jan 9 • Wedding Day Call Time!', true)" class="py-2 px-2 rounded-xl bg-rose-600 text-white font-bold">🚨 Test Full Alarm</button>
-            <button onclick="sendManualNudge()" class="py-2 px-2 rounded-xl bg-indigo-600 text-white font-bold">📣 Nudge Group</button>
+            <button onclick="openBuzzModal('ALL', 'Everyone')" class="py-2 px-2 rounded-xl bg-indigo-600 text-white font-bold">🔔 Buzz All Now</button>
             <button onclick="simulateLowBattery()" class="py-2 px-2 rounded-xl bg-amber-600 text-white font-bold">🪫 Test Battery Alert</button>
             <button onclick="toggleSimulateOffline()" id="btn-sim-offline" class="py-2 px-2 rounded-xl bg-emerald-700 text-white font-bold">📴 Test Offline Mode</button>
             <button onclick="openReuseModal()" class="col-span-2 py-2 px-2 rounded-xl bg-slate-700 text-white font-bold">♻️ Reuse Event ID</button>
@@ -545,12 +696,12 @@
         <span>Schedule</span>
       </button>
       <button onclick="switchTab('checklists')" id="nav-checklists" class="flex flex-col items-center py-1.5 rounded-xl font-bold text-[11px] transition">
-        <span class="text-lg">✅</span>
-        <span>Checklist</span>
+        <span class="text-lg">🗂️</span>
+        <span>Board/List</span>
       </button>
       <button onclick="switchTab('team')" id="nav-team" class="flex flex-col items-center py-1.5 rounded-xl font-bold text-[11px] transition">
-        <span class="text-lg">💬</span>
-        <span>Team/Chat</span>
+        <span class="text-lg">📊</span>
+        <span>Live/Chat</span>
       </button>
       <button onclick="switchTab('tools')" id="nav-tools" class="flex flex-col items-center py-1.5 rounded-xl font-bold text-[11px] transition">
         <span class="text-lg">⚙️</span>
@@ -559,7 +710,7 @@
     </nav>
 
     <!-- TOAST NOTIFICATION BANNER -->
-    <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 w-[90%] max-w-[400px] z-50 pointer-events-none space-y-2"></div>
+    <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 w-[90%] max-w-[400px] z-50 pointer-events-none space-y-2"></div>
 
     <!-- MODAL 1: FULL-SCREEN ALARM OVERLAY -->
     <div id="alarm-overlay" class="hidden fixed inset-0 z-50 flex flex-col items-center justify-center p-6 text-white text-center" style="background: linear-gradient(160deg, #1a2b4c 0%, #8f2d47 100%);">
@@ -586,13 +737,52 @@
       </div>
     </div>
 
+    <!-- MODAL 1B: INCOMING LIVE BUZZ ALERT OVERLAY -->
+    <div id="incoming-buzz-overlay" class="hidden fixed inset-0 z-[55] flex flex-col items-center justify-center p-6 text-white text-center" style="background: linear-gradient(160deg, #9f1239 0%, #1a2b4c 100%);">
+      <div class="w-24 h-24 rounded-full bg-white/20 flex items-center justify-center text-5xl mb-4 animate-buzz-shake">
+        🔔
+      </div>
+      <div class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-extrabold mb-2">
+        LIVE BUZZ ALERT!
+      </div>
+      <h2 id="incoming-buzz-from" class="text-xl font-extrabold font-serif-wedding mb-1">Someone buzzed you!</h2>
+      <p id="incoming-buzz-msg" class="text-sm text-white/90 mb-6 max-w-xs bg-black/25 p-3 rounded-xl">Please check your schedule!</p>
+      <div class="w-full max-w-xs grid grid-cols-2 gap-3">
+        <button onclick="dismissIncomingBuzz(false)" class="py-3 rounded-2xl bg-white/20 text-white font-bold text-sm">Dismiss</button>
+        <button onclick="dismissIncomingBuzz(true)" class="py-3 rounded-2xl bg-emerald-500 text-white font-extrabold text-sm">✅ Copy / On It!</button>
+      </div>
+    </div>
+
+    <!-- MODAL 1C: SEND BUZZ MODAL (All or Specific User) -->
+    <div id="send-buzz-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="card w-full max-w-sm p-5 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-base">🔔 Send Live Buzz</h3>
+          <button onclick="closeModal('send-buzz-modal')" class="text-sm font-bold text-muted">✕</button>
+        </div>
+        <div class="soft-box p-2.5 text-xs">
+          <span class="text-muted">Target:</span>
+          <strong id="buzz-target-label" class="text-rose-600 ml-1">Everyone</strong>
+        </div>
+        <input id="buzz-message-input" type="text" placeholder="Type buzz note (e.g. Van leaving in 10 mins!)" class="w-full px-3 py-2.5 rounded-xl text-xs border outline-none" style="background: var(--bg-soft); border-color: var(--border-soft);" />
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="document.getElementById('buzz-message-input').value='🚐 Van No. 1 is about to leave! Please come out now!'" class="px-2 py-1 rounded-lg text-[10px] font-bold soft-box">🚐 Van Leaving</button>
+          <button onclick="document.getElementById('buzz-message-input').value='⏰ Wake up / Call time! Please check in now!'" class="px-2 py-1 rounded-lg text-[10px] font-bold soft-box">⏰ Call Time</button>
+          <button onclick="document.getElementById('buzz-message-input').value='🤫 Ceremony starting! Turn ON Silent Mode!'" class="px-2 py-1 rounded-lg text-[10px] font-bold soft-box">🤫 Silent Mode</button>
+        </div>
+        <button onclick="sendBuzzNow()" class="w-full py-2.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold shadow">
+          🔔 Send Buzz Alert Now
+        </button>
+      </div>
+    </div>
+
     <!-- MODAL 2: ROLE ONBOARDING MODAL -->
     <div id="onboarding-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="card w-full max-w-sm p-5 space-y-4">
         <div class="text-center">
           <div class="text-3xl mb-1">💍</div>
           <h2 class="font-serif-wedding font-bold text-lg">Welcome to Ian &amp; Trixanne's Wedding!</h2>
-          <p class="text-xs text-muted">Select your name &amp; role so everyone knows you're on time.</p>
+          <p class="text-xs text-muted">Select your name &amp; role so everyone sees you live.</p>
         </div>
 
         <div class="space-y-2">
@@ -708,7 +898,7 @@
   </div>
 
   <!-- =========================================================================
-       APPLICATION LOGIC (Offline-First Local Storage + Real-Time Cloud Sync)
+       APPLICATION LOGIC (Offline-First + Real-Time Presence, Buzz, Kanban, Calendar)
        ========================================================================= -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -717,6 +907,7 @@
       getFirestore,
       doc,
       getDoc,
+      getDocs,
       setDoc,
       addDoc,
       updateDoc,
@@ -740,14 +931,19 @@
     };
     // =========================================================================
 
-    const LOCAL_STORAGE_KEY = 'ian_trixanne_wedding_app_v2';
+    const LOCAL_STORAGE_KEY = 'ian_trixanne_wedding_app_v3';
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'ian-trixanne-wedding-2027';
+    const SESSION_START_TIME = Date.now();
 
     let db = null;
     let auth = null;
     let currentUser = null;
     let cloudConnected = false;
+    let lastSyncTimeStr = '--:--';
+    let lastCloudError = '';
     let unsubscribers = [];
+    let handledBuzzIds = new Set();
+    let pendingBuzzTarget = { uid: 'ALL', label: 'Everyone' };
 
     const ITINERARY_DATA = {
       jan8: [
@@ -776,10 +972,10 @@
     };
 
     const INITIAL_SHARED_TASKS = [
-      { id: 's1', text: 'Confirm Van No. 1 seat (15 listed passengers only)', done: false, createdAt: 1 },
-      { id: 's2', text: 'Charge phone & powerbank to 100% before Jan 8', done: false, createdAt: 2 },
-      { id: 's3', text: 'Turn ON Ceremony Silent Mode at 1:30 PM on Jan 9', done: false, createdAt: 3 },
-      { id: 's4', text: 'Double-check room belongings before 10:00 AM Jan 10', done: false, createdAt: 4 }
+      { id: 's1', text: 'Confirm Van No. 1 seat (15 listed passengers only)', status: 'todo', done: false, createdAt: 1 },
+      { id: 's2', text: 'Charge phone & powerbank to 100% before Jan 8', status: 'doing', done: false, createdAt: 2 },
+      { id: 's3', text: 'Turn ON Ceremony Silent Mode at 1:30 PM on Jan 9', status: 'todo', done: false, createdAt: 3 },
+      { id: 's4', text: 'Double-check room belongings before 10:00 AM Jan 10', status: 'todo', done: false, createdAt: 4 }
     ];
 
     let state = {
@@ -793,6 +989,8 @@
       musicVolume: 35,
       simulateOffline: false,
       activeDay: 'jan8',
+      scheduleView: 'list',
+      checklistView: 'list',
       alarmsEnabled: { j8_1: true, j9_1: true, j9_6: true, j10_1: true },
       presets: { 1: null, 2: null },
       sharedChecklist: [...INITIAL_SHARED_TASKS],
@@ -832,7 +1030,7 @@
     ];
 
     // =========================================================================
-    // OFFLINE-FIRST LOCAL STORAGE (Saves immediately on phone even with 0 signal)
+    // OFFLINE-FIRST LOCAL STORAGE
     // =========================================================================
     function saveLocalState() {
       try {
@@ -875,7 +1073,7 @@
     }
 
     // =========================================================================
-    // REAL-TIME FIRESTORE INITIALIZATION
+    // REAL-TIME FIRESTORE INITIALIZATION & PRESENCE HEARTBEAT
     // =========================================================================
     function getActiveFirebaseConfig() {
       if (typeof __firebase_config !== 'undefined' && __firebase_config) {
@@ -889,11 +1087,22 @@
       return null;
     }
 
+    function markSyncedNow() {
+      lastSyncTimeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      updateNetworkStatusUI();
+    }
+
+    function isMemberOnlineNow(member) {
+      if (!member || !member.lastActiveAt) return false;
+      return (Date.now() - member.lastActiveAt) < 90000; // Active within last 90 seconds
+    }
+
     async function initCloudDatabase() {
       const config = getActiveFirebaseConfig();
       if (!config) {
         cloudConnected = false;
-        document.getElementById('settings-user-id').textContent = 'Standalone Mode (Paste Firebase Config for Live Sync)';
+        lastCloudError = 'Missing Firebase configuration';
+        document.getElementById('settings-user-id').textContent = 'No Firebase Config';
         updateNetworkStatusUI();
         return;
       }
@@ -907,29 +1116,32 @@
           await enableIndexedDbPersistence(db);
         } catch (persistErr) {}
 
+        onAuthStateChanged(auth, async (user) => {
+          if (!user) return;
+          currentUser = user;
+          cloudConnected = true;
+          lastCloudError = '';
+          document.getElementById('settings-user-id').textContent = user.uid;
+          markSyncedNow();
+
+          await loadUserProfileFromCloud();
+          subscribeToLiveCollections();
+          await syncMyMemberCardToCloud();
+          syncQueuedMessages();
+        });
+
         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
           await signInWithCustomToken(auth, __initial_auth_token);
         } else {
           await signInAnonymously(auth);
         }
-
-        onAuthStateChanged(auth, async (user) => {
-          if (!user) return;
-          currentUser = user;
-          cloudConnected = true;
-          document.getElementById('settings-user-id').textContent = user.uid;
-          updateNetworkStatusUI();
-
-          await loadUserProfileFromCloud();
-          subscribeToLiveCollections();
-          if (state.user.name) syncMyMemberCardToCloud();
-          syncQueuedMessages();
-        });
       } catch (err) {
         console.error('Cloud DB connection error:', err);
         cloudConnected = false;
+        lastCloudError = err.code || err.message || 'Auth/Firestore Error';
+        document.getElementById('settings-user-id').textContent = 'Error: ' + lastCloudError;
         updateNetworkStatusUI();
-        showToast('Running in standalone offline mode.', 'warn');
+        showToast('Sync Error: ' + lastCloudError + ' (Tap Tools -> Run Test)', 'danger');
       }
     }
 
@@ -964,13 +1176,14 @@
           renderAll();
         }
       } catch (err) {
-        console.error('Error loading user profile:', err);
+        lastCloudError = err.code || err.message;
+        updateNetworkStatusUI();
       }
     }
 
     async function saveUserProfile() {
       saveLocalState();
-      if (!currentUser || !db) return;
+      if (!currentUser || !db || !isAppOnline()) return;
       try {
         const profileRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'main');
         await setDoc(profileRef, {
@@ -988,22 +1201,25 @@
           updatedAt: Date.now()
         }, { merge: true });
       } catch (err) {
-        console.error('Error saving user profile:', err);
+        lastCloudError = err.code || err.message;
+        updateNetworkStatusUI();
       }
     }
 
     async function syncMyMemberCardToCloud() {
       if (!state.user.name) return;
+      const nowMs = Date.now();
       const memberData = {
         uid: currentUser ? currentUser.uid : 'local_user',
         name: state.user.name,
         role: state.user.role,
         team: getTeamBucketFromRole(state.user.role),
-        status: state.user.status || 'Active',
+        status: state.user.status || 'Active in App',
         battery: state.user.battery,
         snoozes: state.user.snoozes || 0,
         lastSeen: getTimestamp(),
-        updatedAt: Date.now()
+        lastActiveAt: nowMs,
+        updatedAt: nowMs
       };
 
       const idx = state.teamMembers.findIndex(m => m.uid === memberData.uid);
@@ -1015,8 +1231,10 @@
       try {
         const memberRef = doc(db, 'artifacts', appId, 'public', 'data', 'members', currentUser.uid);
         await setDoc(memberRef, memberData, { merge: true });
+        markSyncedNow();
       } catch (err) {
-        console.error('Error syncing member card:', err);
+        lastCloudError = err.code || err.message;
+        updateNetworkStatusUI();
       }
     }
 
@@ -1025,26 +1243,37 @@
       unsubscribers.forEach(fn => fn());
       unsubscribers = [];
 
+      // 1. Live Members & Active Presence
       const membersRef = collection(db, 'artifacts', appId, 'public', 'data', 'members');
       unsubscribers.push(onSnapshot(membersRef, (snapshot) => {
         const list = [];
         snapshot.forEach(docSnap => list.push({ uid: docSnap.id, ...docSnap.data() }));
-        list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        list.sort((a, b) => (b.lastActiveAt || b.updatedAt || 0) - (a.lastActiveAt || a.updatedAt || 0));
         state.teamMembers = list;
+        markSyncedNow();
         renderTeam();
-      }, (err) => console.error('Members listener error:', err)));
+      }, (err) => {
+        lastCloudError = 'Members read: ' + (err.code || err.message);
+        updateNetworkStatusUI();
+      }));
 
+      // 2. Live Messages
       const messagesRef = collection(db, 'artifacts', appId, 'public', 'data', 'messages');
       unsubscribers.push(onSnapshot(messagesRef, (snapshot) => {
         const list = [];
         snapshot.forEach(docSnap => list.push({ id: docSnap.id, ...docSnap.data(), synced: true }));
         list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
         state.messages = list;
+        markSyncedNow();
         renderChat();
         const chatBox = document.getElementById('chat-messages');
         if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
-      }, (err) => console.error('Chat listener error:', err)));
+      }, (err) => {
+        lastCloudError = 'Chat read: ' + (err.code || err.message);
+        updateNetworkStatusUI();
+      }));
 
+      // 3. Live Shared Checklist & Kanban Board
       const checklistRef = collection(db, 'artifacts', appId, 'public', 'data', 'shared_checklist');
       unsubscribers.push(onSnapshot(checklistRef, async (snapshot) => {
         if (snapshot.empty) {
@@ -1054,12 +1283,41 @@
           return;
         }
         const list = [];
-        snapshot.forEach(docSnap => list.push({ id: docSnap.id, ...docSnap.data() }));
+        snapshot.forEach(docSnap => {
+          const d = docSnap.data();
+          const status = d.status || (d.done ? 'done' : 'todo');
+          list.push({ id: docSnap.id, ...d, status, done: status === 'done' });
+        });
         list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
         state.sharedChecklist = list;
+        markSyncedNow();
         renderChecklists();
-      }, (err) => console.error('Checklist listener error:', err)));
+      }, (err) => {
+        lastCloudError = 'Checklist read: ' + (err.code || err.message);
+        updateNetworkStatusUI();
+      }));
 
+      // 4. Live Buzz Alerts (All or Specific User)
+      const buzzesRef = collection(db, 'artifacts', appId, 'public', 'data', 'buzzes');
+      unsubscribers.push(onSnapshot(buzzesRef, (snapshot) => {
+        snapshot.docChanges().forEach(change => {
+          if (change.type !== 'added') return;
+          const b = { id: change.doc.id, ...change.doc.data() };
+          if (handledBuzzIds.has(b.id)) return;
+          handledBuzzIds.add(b.id);
+
+          // Only alert for fresh buzzes sent after we opened the app (or within last 20s)
+          const isFresh = b.createdAt && (b.createdAt >= SESSION_START_TIME - 5000);
+          const isForMe = b.targetUid === 'ALL' || (currentUser && b.targetUid === currentUser.uid);
+          const isFromMe = currentUser && b.fromUid === currentUser.uid;
+
+          if (isFresh && isForMe && !isFromMe) {
+            showIncomingBuzzAlert(b);
+          }
+        });
+      }, (err) => console.error('Buzz listener error:', err)));
+
+      // 5. Live Admin Logs
       const logsRef = collection(db, 'artifacts', appId, 'public', 'data', 'logs');
       unsubscribers.push(onSnapshot(logsRef, (snapshot) => {
         const list = [];
@@ -1068,6 +1326,238 @@
         state.logs = list.slice(0, 50);
         renderAdminLogs();
       }, (err) => console.error('Logs listener error:', err)));
+    }
+
+    // =========================================================================
+    // MANUAL REFRESH & SWIPE-DOWN PULL-TO-REFRESH
+    // =========================================================================
+    async function manualRefreshData() {
+      const btn = document.getElementById('header-refresh-btn');
+      if (btn) btn.classList.add('animate-spin');
+      showToast('🔄 Refreshing live wedding data...', 'info');
+
+      if (!isAppOnline()) {
+        setTimeout(() => {
+          if (btn) btn.classList.remove('animate-spin');
+          showToast('📴 Offline — showing saved local data.', 'warn');
+        }, 400);
+        return;
+      }
+
+      try {
+        if (!currentUser && auth) {
+          await signInAnonymously(auth);
+        }
+        if (currentUser && db) {
+          await syncMyMemberCardToCloud();
+          await syncQueuedMessages();
+
+          const [mSnap, msgSnap, chkSnap] = await Promise.all([
+            getDocs(collection(db, 'artifacts', appId, 'public', 'data', 'members')),
+            getDocs(collection(db, 'artifacts', appId, 'public', 'data', 'messages')),
+            getDocs(collection(db, 'artifacts', appId, 'public', 'data', 'shared_checklist'))
+          ]);
+
+          const members = [];
+          mSnap.forEach(d => members.push({ uid: d.id, ...d.data() }));
+          members.sort((a, b) => (b.lastActiveAt || b.updatedAt || 0) - (a.lastActiveAt || a.updatedAt || 0));
+          state.teamMembers = members;
+
+          const msgs = [];
+          msgSnap.forEach(d => msgs.push({ id: d.id, ...d.data(), synced: true }));
+          msgs.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+          state.messages = msgs;
+
+          const chks = [];
+          chkSnap.forEach(d => {
+            const data = d.data();
+            const status = data.status || (data.done ? 'done' : 'todo');
+            chks.push({ id: d.id, ...data, status, done: status === 'done' });
+          });
+          chks.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+          if (chks.length > 0) state.sharedChecklist = chks;
+
+          markSyncedNow();
+          renderAll();
+          showToast(`✅ Synced live! (${members.length} users, ${msgs.length} msgs)`, 'success');
+        }
+      } catch (err) {
+        lastCloudError = err.code || err.message;
+        updateNetworkStatusUI();
+        showToast('❌ Refresh failed: ' + lastCloudError, 'danger');
+      } finally {
+        if (btn) btn.classList.remove('animate-spin');
+      }
+    }
+
+    function initPullToRefresh() {
+      const scrollEl = document.getElementById('main-scroll');
+      const ptrEl = document.getElementById('ptr-indicator');
+      const ptrText = document.getElementById('ptr-text');
+      if (!scrollEl || !ptrEl) return;
+
+      let startY = 0;
+      let pulling = false;
+      let pullDist = 0;
+
+      scrollEl.addEventListener('touchstart', (e) => {
+        if (scrollEl.scrollTop <= 0) {
+          startY = e.touches[0].clientY;
+          pulling = true;
+          pullDist = 0;
+        }
+      }, { passive: true });
+
+      scrollEl.addEventListener('touchmove', (e) => {
+        if (!pulling) return;
+        const dy = e.touches[0].clientY - startY;
+        if (dy > 10 && scrollEl.scrollTop <= 0) {
+          pullDist = Math.min(dy * 0.55, 72);
+          ptrEl.style.height = pullDist + 'px';
+          ptrEl.style.opacity = String(Math.min(pullDist / 50, 1));
+          ptrText.textContent = pullDist >= 52 ? '↑ Release to refresh live sync!' : '↓ Pull down to refresh live data';
+        } else {
+          pullDist = 0;
+          ptrEl.style.height = '0px';
+          ptrEl.style.opacity = '0';
+        }
+      }, { passive: true });
+
+      scrollEl.addEventListener('touchend', async () => {
+        if (!pulling) return;
+        pulling = false;
+        if (pullDist >= 52) {
+          ptrText.textContent = '🔄 Refreshing live sync...';
+          ptrEl.style.height = '42px';
+          await manualRefreshData();
+        }
+        ptrEl.style.height = '0px';
+        ptrEl.style.opacity = '0';
+      });
+    }
+
+    // =========================================================================
+    // LIVE BUZZ SYSTEM (All Users or Specific User)
+    // =========================================================================
+    function openBuzzModal(targetUid, targetLabel) {
+      pendingBuzzTarget = { uid: targetUid, label: targetLabel };
+      document.getElementById('buzz-target-label').textContent = targetUid === 'ALL' ? 'Everyone (All Wedding Phones)' : targetLabel;
+      document.getElementById('buzz-message-input').value = '';
+      document.getElementById('send-buzz-modal').classList.remove('hidden');
+    }
+
+    async function sendBuzzNow() {
+      if (!state.user.name) {
+        closeModal('send-buzz-modal');
+        openOnboardingModal();
+        showToast('Enter your name first before sending a Buzz!', 'warn');
+        return;
+      }
+      const msg = document.getElementById('buzz-message-input').value.trim() || '🔔 Please check the wedding app right now!';
+      closeModal('send-buzz-modal');
+
+      if (!currentUser || !db || !isAppOnline()) {
+        showToast('📴 Cannot send live Buzz while offline.', 'warn');
+        return;
+      }
+
+      try {
+        await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'buzzes'), {
+          targetUid: pendingBuzzTarget.uid,
+          targetLabel: pendingBuzzTarget.label,
+          fromName: state.user.name,
+          fromRole: state.user.role,
+          fromUid: currentUser.uid,
+          message: msg,
+          createdAt: Date.now()
+        });
+        addLog(`🔔 ${state.user.name} BUZZED ${pendingBuzzTarget.label}: "${msg}"`);
+        showToast(`🔔 Buzz sent live to ${pendingBuzzTarget.label}!`, 'success');
+      } catch (err) {
+        showToast('❌ Buzz failed: ' + (err.code || err.message), 'danger');
+      }
+    }
+
+    function showIncomingBuzzAlert(buzz) {
+      document.getElementById('incoming-buzz-from').textContent = `${buzz.fromName} (${buzz.fromRole}) buzzed you!`;
+      document.getElementById('incoming-buzz-msg').textContent = buzz.message;
+      document.getElementById('incoming-buzz-overlay').classList.remove('hidden');
+
+      if (!state.ceremonySilentMode) {
+        playGentleChime();
+        if (navigator.vibrate) navigator.vibrate([250, 100, 250, 100, 350]);
+      }
+    }
+
+    function dismissIncomingBuzz(sendReply) {
+      document.getElementById('incoming-buzz-overlay').classList.add('hidden');
+      if (sendReply) {
+        quickCheckIn('Copy! Saw the Buzz ✅', 5);
+        sendChatMessage('👍 Copy that! Got your Buzz alert!');
+      }
+    }
+
+    // =========================================================================
+    // FULL SYSTEM TEST & DIAGNOSTICS CENTER
+    // =========================================================================
+    function openDiagnosticsFromBar() {
+      switchTab('tools');
+      runFullSystemDiagnostics();
+    }
+
+    async function runFullSystemDiagnostics() {
+      const box = document.getElementById('diagnostics-results');
+      box.innerHTML = '<div class="font-bold text-blue-600">🧪 Running full system diagnostics...</div>';
+
+      const results = [];
+      const addResult = (name, ok, detail) => {
+        results.push(`<div class="flex items-start justify-between gap-2 border-b pb-1" style="border-color: var(--border-soft);">
+          <span class="font-bold">${ok ? '✅' : '❌'} ${name}</span>
+          <span class="text-right ${ok ? 'text-emerald-700' : 'text-rose-600 font-bold'}">${detail}</span>
+        </div>`);
+        box.innerHTML = results.join('');
+      };
+
+      // 1. Network
+      addResult('Internet Signal', navigator.onLine, navigator.onLine ? 'Online' : 'Offline');
+
+      // 2. Local Offline Storage
+      let lsOk = false;
+      try {
+        localStorage.setItem('_test_ping', '1');
+        lsOk = localStorage.getItem('_test_ping') === '1';
+        localStorage.removeItem('_test_ping');
+      } catch (e) {}
+      addResult('Offline Storage', lsOk, lsOk ? 'Working' : 'Blocked');
+
+      // 3. Firebase Auth
+      addResult('Firebase Auth', !!currentUser, currentUser ? `Signed in (${currentUser.uid.slice(0, 6)}...)` : (lastCloudError || 'Not signed in — Enable Anonymous Auth in Firebase!'));
+
+      // 4. Live Firestore Write & Read Test
+      if (currentUser && db && navigator.onLine) {
+        try {
+          const pingRef = doc(db, 'artifacts', appId, 'public', 'data', 'health_ping', currentUser.uid);
+          await setDoc(pingRef, { ok: true, at: Date.now() });
+          const snap = await getDoc(pingRef);
+          addResult('Live Cloud Write/Read', snap.exists(), snap.exists() ? 'REALTIME OK!' : 'Read failed');
+        } catch (err) {
+          const code = err.code || err.message;
+          const hint = code.includes('permission') ? 'Check Firestore Rules (set Test Mode)' : code;
+          addResult('Live Cloud Write/Read', false, hint);
+        }
+      } else {
+        addResult('Live Cloud Write/Read', false, 'Requires Auth + Internet');
+      }
+
+      // 5. Active Users & Chat Count
+      const onlineCount = state.teamMembers.filter(isMemberOnlineNow).length;
+      addResult('Active Users Synced', state.teamMembers.length > 0, `${onlineCount} online / ${state.teamMembers.length} total`);
+      addResult('Live Chat Messages', true, `${state.messages.length} synced, ${state.queuedMessages.length} queued`);
+
+      // 6. Audio / Battery / GPS
+      const audioOk = !!(window.AudioContext || window.webkitAudioContext);
+      addResult('Offline Music & Chime', audioOk, audioOk ? 'Supported' : 'Unavailable');
+      addResult('GPS Sensor API', 'geolocation' in navigator, 'geolocation' in navigator ? 'Available' : 'Unavailable');
     }
 
     // =========================================================================
@@ -1082,9 +1572,7 @@
           bgmMasterGain = bgmCtx.createGain();
           bgmMasterGain.connect(bgmCtx.destination);
         }
-        if (bgmCtx.state === 'suspended') {
-          bgmCtx.resume();
-        }
+        if (bgmCtx.state === 'suspended') bgmCtx.resume();
         updateBgmGain();
 
         if (!bgmStarted) {
@@ -1115,7 +1603,6 @@
 
       osc.connect(noteGain);
       noteGain.connect(bgmMasterGain);
-
       osc.start(now);
       osc.stop(now + 1.2);
     }
@@ -1138,9 +1625,7 @@
     function setMusicVolume(val) {
       startBackgroundMusic();
       state.musicVolume = Number(val);
-      if (state.musicVolume > 0 && state.musicMuted) {
-        state.musicMuted = false;
-      }
+      if (state.musicVolume > 0 && state.musicMuted) state.musicMuted = false;
       saveUserProfile();
       updateBgmGain();
       renderMusicControls();
@@ -1160,7 +1645,7 @@
     }
 
     // =========================================================================
-    // STANDALONE OFFLINE DETECTION & CHAT AUTO-SYNC QUEUE
+    // NETWORK STATUS & OFFLINE CHAT QUEUE
     // =========================================================================
     function isAppOnline() {
       return navigator.onLine && !state.simulateOffline;
@@ -1215,20 +1700,21 @@
       const badge = document.getElementById('network-chat-badge');
       const offlineNotice = document.getElementById('chat-offline-notice');
       const simBtn = document.getElementById('btn-sim-offline');
+      const onlineNow = state.teamMembers.filter(isMemberOnlineNow).length;
 
-      if (online && cloudConnected) {
-        bar.className = 'mt-2 px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center justify-between transition-all bg-emerald-100 text-emerald-900';
-        text.textContent = '🟢 Live Cloud Sync • Offline Alarms Ready';
-        badge.textContent = '📶 Live Sync';
+      if (online && cloudConnected && !lastCloudError) {
+        bar.className = 'mt-2 px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center justify-between transition-all bg-emerald-100 text-emerald-900 cursor-pointer';
+        text.innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span> LIVE REALTIME • Synced ${lastSyncTimeStr}`;
+        badge.textContent = `🟢 ${onlineNow} Online`;
         if (offlineNotice) offlineNotice.classList.add('hidden');
-      } else if (online && !cloudConnected) {
-        bar.className = 'mt-2 px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center justify-between transition-all bg-blue-100 text-blue-900';
-        text.textContent = '📱 Standalone Mode • Add Firebase Config for Group Sync';
-        badge.textContent = 'Local Only';
+      } else if (online && lastCloudError) {
+        bar.className = 'mt-2 px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center justify-between transition-all bg-rose-100 text-rose-900 cursor-pointer';
+        text.innerHTML = `⚠️ Sync Issue: ${lastCloudError} (Tap to diagnose)`;
+        badge.textContent = 'Fix Sync';
         if (offlineNotice) offlineNotice.classList.add('hidden');
-      } else {
-        bar.className = 'mt-2 px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center justify-between transition-all bg-amber-100 text-amber-900';
-        text.textContent = '📴 Offline Mode • Local Alarms & Checklists Running!';
+      } else if (!online) {
+        bar.className = 'mt-2 px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center justify-between transition-all bg-amber-100 text-amber-900 cursor-pointer';
+        text.textContent = '📴 Offline Mode • Local Alarms & Checklists Active!';
         badge.textContent = '⏳ Chat Queued';
         if (offlineNotice) offlineNotice.classList.remove('hidden');
       }
@@ -1251,16 +1737,10 @@
         return;
       }
       try {
-        const logsRef = collection(db, 'artifacts', appId, 'public', 'data', 'logs');
-        await addDoc(logsRef, entry);
-      } catch (err) {
-        console.error('Error writing log:', err);
-      }
+        await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'logs'), entry);
+      } catch (err) {}
     }
 
-    // =========================================================================
-    // TOAST NOTIFICATIONS
-    // =========================================================================
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
       const colors = {
@@ -1280,7 +1760,7 @@
     }
 
     // =========================================================================
-    // NAVIGATION & THEME
+    // NAVIGATION, VIEWS (CALENDAR & KANBAN) & THEME
     // =========================================================================
     function switchTab(tabName) {
       ['schedule', 'checklists', 'team', 'tools'].forEach(t => {
@@ -1296,6 +1776,71 @@
       });
     }
 
+    function setScheduleView(mode) {
+      state.scheduleView = mode;
+      document.getElementById('schedule-calendar-view').classList.toggle('hidden', mode !== 'calendar');
+      document.getElementById('sched-view-list').className = mode === 'list' ? 'px-3 py-1 rounded-lg bg-white text-slate-900 shadow-sm' : 'px-3 py-1 rounded-lg text-muted';
+      document.getElementById('sched-view-calendar').className = mode === 'calendar' ? 'px-3 py-1 rounded-lg bg-white text-slate-900 shadow-sm' : 'px-3 py-1 rounded-lg text-muted';
+      if (mode === 'calendar') renderCalendarView();
+    }
+
+    function renderCalendarView() {
+      // January 2027 starts on Friday (index 5: Sun=0..Fri=5) and has 31 days
+      const grid = document.getElementById('calendar-grid');
+      if (!grid) return;
+      let html = '';
+      for (let i = 0; i < 5; i++) html += '<div></div>';
+      for (let day = 1; day <= 31; day++) {
+        let dayKey = null;
+        let style = 'py-2 rounded-xl text-muted';
+        let dot = '';
+        if (day === 8) {
+          dayKey = 'jan8';
+          style = `py-2 rounded-xl font-extrabold cursor-pointer ${state.activeDay === 'jan8' ? 'bg-[#1a2b4c] text-white shadow' : 'bg-[#1a2b4c]/15 text-[#1a2b4c]'}`;
+          dot = '<div class="w-1.5 h-1.5 rounded-full bg-amber-400 mx-auto mt-0.5"></div>';
+        } else if (day === 9) {
+          dayKey = 'jan9';
+          style = `py-2 rounded-xl font-extrabold cursor-pointer ${state.activeDay === 'jan9' ? 'bg-[#b84a62] text-white shadow' : 'bg-[#b84a62]/15 text-[#b84a62]'}`;
+          dot = '<div class="w-1.5 h-1.5 rounded-full bg-amber-300 mx-auto mt-0.5"></div>';
+        } else if (day === 10) {
+          dayKey = 'jan10';
+          style = `py-2 rounded-xl font-extrabold cursor-pointer ${state.activeDay === 'jan10' ? 'bg-[#2f6838] text-white shadow' : 'bg-[#2f6838]/15 text-[#2f6838]'}`;
+          dot = '<div class="w-1.5 h-1.5 rounded-full bg-amber-300 mx-auto mt-0.5"></div>';
+        }
+        html += `<div ${dayKey ? `onclick="selectDay('${dayKey}')"` : ''} class="${style}">${day}${dot}</div>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    function setChecklistView(mode) {
+      state.checklistView = mode;
+      document.getElementById('checklist-list-view').classList.toggle('hidden', mode !== 'list');
+      document.getElementById('checklist-kanban-view').classList.toggle('hidden', mode !== 'kanban');
+      document.getElementById('chk-view-list').className = mode === 'list' ? 'px-2.5 py-1 rounded-lg bg-white text-slate-900 shadow-sm' : 'px-2.5 py-1 rounded-lg text-muted';
+      document.getElementById('chk-view-kanban').className = mode === 'kanban' ? 'px-2.5 py-1 rounded-lg bg-white text-slate-900 shadow-sm' : 'px-2.5 py-1 rounded-lg text-muted';
+      renderChecklists();
+    }
+
+    async function moveKanbanTask(taskId, newStatus) {
+      const item = state.sharedChecklist.find(i => i.id === taskId);
+      if (!item) return;
+      item.status = newStatus;
+      item.done = newStatus === 'done';
+      if (newStatus === 'done') state.user.points += 5;
+      saveUserProfile();
+      renderChecklists();
+      renderHeader();
+
+      if (currentUser && db && isAppOnline()) {
+        try {
+          await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'shared_checklist', taskId), {
+            status: newStatus,
+            done: newStatus === 'done'
+          });
+        } catch (err) {}
+      }
+    }
+
     function setTheme(themeName) {
       state.theme = themeName;
       document.documentElement.setAttribute('data-theme', themeName === 'day' ? '' : themeName);
@@ -1304,7 +1849,7 @@
     }
 
     // =========================================================================
-    // ONBOARDING & RBAC
+    // ONBOARDING, ALARMS, SCHEDULE, CHECKLISTS
     // =========================================================================
     function openOnboardingModal() {
       document.getElementById('onboard-name').value = state.user.name || '';
@@ -1326,20 +1871,15 @@
       }
       state.user.name = name;
       state.user.role = role;
-      if (state.user.status === 'Not checked in') {
-        state.user.status = 'Online & Joined ✅';
-      }
+      if (state.user.status === 'Not checked in') state.user.status = 'Online & Joined ✅';
       document.getElementById('onboarding-modal').classList.add('hidden');
       await saveUserProfile();
       await syncMyMemberCardToCloud();
       addLog(`${name} (${role}) joined the wedding app.`);
       renderAll();
-      showToast(`Welcome, ${name}! You are now live on the monitor.`, 'success');
+      showToast(`Welcome, ${name}! You are now LIVE on the monitor.`, 'success');
     }
 
-    // =========================================================================
-    // CEREMONY SILENT MODE & DUAL ALARM ENGINE
-    // =========================================================================
     function toggleCeremonySilentMode() {
       state.ceremonySilentMode = !state.ceremonySilentMode;
       saveUserProfile();
@@ -1347,12 +1887,7 @@
       renderHeader();
       renderMusicControls();
       addLog(`${state.user.name || 'Guest'} turned Ceremony Silent Mode ${state.ceremonySilentMode ? 'ON' : 'OFF'}.`);
-      showToast(
-        state.ceremonySilentMode
-          ? '🤫 Ceremony Silent Mode ON — Music muted & quiet visual alerts only'
-          : '🔔 Sound Mode ON — Alarms & music active',
-        state.ceremonySilentMode ? 'warn' : 'success'
-      );
+      showToast(state.ceremonySilentMode ? '🤫 Ceremony Silent Mode ON — Quiet alerts only' : '🔔 Sound Mode ON', state.ceremonySilentMode ? 'warn' : 'success');
     }
 
     function toggleAlarmDisplayMode() {
@@ -1387,7 +1922,6 @@
         if (!state.ceremonySilentMode) playGentleChime();
         return;
       }
-
       document.getElementById('alarm-title').textContent = title;
       document.getElementById('alarm-subtitle').textContent = subtitle;
       document.getElementById('alarm-live-clock').textContent = getTimestamp();
@@ -1417,7 +1951,7 @@
       syncMyMemberCardToCloud();
       addLog(`😴 ${userName} SNOOZED alarm (${mins}m)${remark ? ` — "${remark}"` : ''}`);
       renderHeader();
-      showToast(`Snoozed for ${mins} mins. Synced to Bride/Groom.`, 'warn');
+      showToast(`Snoozed for ${mins} mins. Synced to Dashboard.`, 'warn');
     }
 
     function handleAlarmDismiss() {
@@ -1433,12 +1967,10 @@
       showToast('Awesome! +10 points for being on time! 🎉', 'success');
     }
 
-    // =========================================================================
-    // SCHEDULE, CHECK-IN & COUNTDOWN
-    // =========================================================================
     function selectDay(dayKey) {
       state.activeDay = dayKey;
       renderSchedule();
+      if (state.scheduleView === 'calendar') renderCalendarView();
     }
 
     function toggleItemAlarm(itemId) {
@@ -1465,40 +1997,19 @@
 
     function updateCountdown() {
       const target = new Date('2027-01-08T11:00:00').getTime();
-      const now = Date.now();
-      const diff = Math.max(0, target - now);
-      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
-      const m = Math.floor((diff / (1000 * 60)) % 60);
-      const s = Math.floor((diff / 1000) % 60);
-
-      document.getElementById('cd-days').textContent = String(d).padStart(2, '0');
-      document.getElementById('cd-hours').textContent = String(h).padStart(2, '0');
-      document.getElementById('cd-mins').textContent = String(m).padStart(2, '0');
-      document.getElementById('cd-secs').textContent = String(s).padStart(2, '0');
+      const diff = Math.max(0, target - Date.now());
+      document.getElementById('cd-days').textContent = String(Math.floor(diff / (1000 * 60 * 60 * 24))).padStart(2, '0');
+      document.getElementById('cd-hours').textContent = String(Math.floor((diff / (1000 * 60 * 60)) % 24)).padStart(2, '0');
+      document.getElementById('cd-mins').textContent = String(Math.floor((diff / (1000 * 60)) % 60)).padStart(2, '0');
+      document.getElementById('cd-secs').textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
     }
 
-    // =========================================================================
-    // CHECKLISTS
-    // =========================================================================
     async function toggleChecklist(listType, id) {
       if (listType === 'shared') {
         const item = state.sharedChecklist.find(i => i.id === id);
         if (!item) return;
         const newDone = !item.done;
-        item.done = newDone;
-        if (newDone) state.user.points += 5;
-        saveUserProfile();
-        renderChecklists();
-        renderHeader();
-
-        if (currentUser && db && isAppOnline()) {
-          try {
-            await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'shared_checklist', id), { done: newDone });
-          } catch (err) {
-            console.error('Error updating shared checklist:', err);
-          }
-        }
+        await moveKanbanTask(id, newDone ? 'done' : 'todo');
       } else {
         const item = state.personalChecklist.find(i => i.id === id);
         if (item) {
@@ -1511,25 +2022,23 @@
       }
     }
 
-    async function addSharedTask() {
-      const input = document.getElementById('new-shared-task');
+    async function addSharedTask(inputId = 'new-shared-task') {
+      const input = document.getElementById(inputId);
       const text = input.value.trim();
       if (!text) return;
       input.value = '';
 
-      const newTask = { text, done: false, createdAt: Date.now() };
+      const newTask = { text, status: 'todo', done: false, createdAt: Date.now() };
       if (currentUser && db && isAppOnline()) {
         try {
           await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'shared_checklist'), newTask);
-        } catch (err) {
-          console.error('Error adding shared task:', err);
-        }
+        } catch (err) {}
       } else {
         state.sharedChecklist.push({ id: 's_' + Date.now(), ...newTask });
         renderChecklists();
       }
-      addLog(`💍 ${state.user.name || 'Bride/Admin'} added group task: "${text}"`);
-      showToast('Added to Live Wedding Checklist!', 'success');
+      addLog(`💍 ${state.user.name || 'Guest'} added group task: "${text}"`);
+      showToast('Added to Live Wedding Board!', 'success');
     }
 
     function addPersonalTask() {
@@ -1544,17 +2053,16 @@
     }
 
     // =========================================================================
-    // TEAM MONITOR & REAL-TIME GROUP CHAT
+    // TEAM MONITOR & REAL-TIME CHAT
     // =========================================================================
     function filterTeam(filterKey) {
       currentTeamFilter = filterKey;
-      ['all', 'bride', 'groom', 'van1'].forEach(k => {
+      ['all', 'online', 'bride', 'groom', 'van1'].forEach(k => {
         const btn = document.getElementById(`filter-${k}`);
-        if (k === filterKey) {
-          btn.className = 'px-3 py-1 rounded-full text-xs font-bold shrink-0 bg-slate-800 text-white';
-        } else {
-          btn.className = 'px-3 py-1 rounded-full text-xs font-bold shrink-0 soft-box';
-        }
+        if (!btn) return;
+        btn.className = k === filterKey
+          ? 'px-3 py-1 rounded-full text-xs font-bold shrink-0 bg-slate-800 text-white'
+          : 'px-3 py-1 rounded-full text-xs font-bold shrink-0 soft-box';
       });
       renderTeam();
     }
@@ -1582,6 +2090,7 @@
       if (isAppOnline() && currentUser && db) {
         try {
           await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'messages'), msgPayload);
+          markSyncedNow();
         } catch (err) {
           state.queuedMessages.push({ id: 'q_' + Date.now(), ...msgPayload, synced: false });
           saveLocalState();
@@ -1592,21 +2101,15 @@
         state.queuedMessages.push({ id: 'q_' + Date.now(), ...msgPayload, synced: false });
         saveLocalState();
         renderChat();
-        const chatBox = document.getElementById('chat-messages');
-        if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
-        showToast(cloudConnected ? '⏳ Offline: Saved locally & will auto-sync!' : 'Saved locally (Add Firebase Config to share with family).', 'warn');
+        showToast('⏳ Offline: Saved locally & will auto-sync!', 'warn');
       }
     }
 
     async function likeMessage(msgId) {
       if (currentUser && db && isAppOnline() && !msgId.startsWith('q_')) {
         try {
-          await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'messages', msgId), {
-            likes: increment(1)
-          });
-        } catch (err) {
-          console.error('Error liking message:', err);
-        }
+          await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'messages', msgId), { likes: increment(1) });
+        } catch (err) {}
       } else {
         const msg = state.queuedMessages.find(m => m.id === msgId) || state.messages.find(m => m.id === msgId);
         if (msg) {
@@ -1625,7 +2128,7 @@
 
     function shareGpsInChat() {
       if (!navigator.geolocation) {
-        sendChatMessage('📍 Sharing my location (GPS not supported on this browser)');
+        sendChatMessage('📍 Sharing my location (GPS unavailable on this device)');
         return;
       }
       showToast('Getting your GPS location...', 'info');
@@ -1636,39 +2139,24 @@
           sendChatMessage(`📍 My Live GPS: https://maps.google.com/?q=${lat},${lng}`);
           showToast('GPS shared in chat!', 'success');
         },
-        () => {
-          sendChatMessage('📍 On the way! (Enable GPS permission for exact pin)');
-        },
+        () => sendChatMessage('📍 On the way! (Enable GPS permission for exact pin)'),
         { timeout: 6000 }
       );
     }
 
-    // =========================================================================
-    // SELFIE + GPS MODAL
-    // =========================================================================
-    function openSelfieCheckInModal() {
-      document.getElementById('selfie-modal').classList.remove('hidden');
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
-    }
+    function openSelfieCheckInModal() { document.getElementById('selfie-modal').classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
     function captureGPS() {
       const statusEl = document.getElementById('selfie-gps-status');
-      if (!navigator.geolocation) {
-        statusEl.textContent = 'GPS unavailable on this device.';
-        return;
-      }
+      if (!navigator.geolocation) { statusEl.textContent = 'GPS unavailable.'; return; }
       statusEl.textContent = 'Locating...';
       navigator.geolocation.getCurrentPosition(
         pos => {
           lastCapturedGps = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
           statusEl.textContent = `Pinned: ${lastCapturedGps} ✅`;
         },
-        () => {
-          statusEl.textContent = 'Permission denied. You can still submit your selfie!';
-        }
+        () => { statusEl.textContent = 'Permission denied. You can still submit your selfie!'; }
       );
     }
 
@@ -1691,9 +2179,6 @@
       closeModal('selfie-modal');
     }
 
-    // =========================================================================
-    // PRESETS, BATTERY, CALCULATOR & ADMIN TOOLS
-    // =========================================================================
     function savePreset(slot) {
       state.presets[slot] = {
         theme: state.theme,
@@ -1708,10 +2193,7 @@
 
     function loadPreset(slot) {
       const p = state.presets[slot];
-      if (!p) {
-        showToast(`Preset ${slot} is empty. Tap Save first.`, 'warn');
-        return;
-      }
+      if (!p) { showToast(`Preset ${slot} is empty.`, 'warn'); return; }
       state.theme = p.theme;
       state.ceremonySilentMode = p.ceremonySilentMode;
       state.alarmDisplayMode = p.alarmDisplayMode;
@@ -1735,7 +2217,7 @@
               document.getElementById('battery-icon').textContent = battery.charging ? '⚡' : (pct <= 25 ? '🪫' : '🔋');
               if (state.user.name) syncMyMemberCardToCloud();
               if (pct <= 20 && !battery.charging) {
-                showToast(`🪫 Low Battery (${pct}%)! Please charge your phone before the event!`, 'danger');
+                showToast(`🪫 Low Battery (${pct}%)! Please charge your phone!`, 'danger');
               }
             };
             update();
@@ -1750,48 +2232,23 @@
       }
     }
 
-    function openBatteryInfo() {
-      showToast('🔋 Tip: Charge your phone to 100% before 11:00 AM pickup & bring a powerbank!', 'info');
-    }
-
-    function simulateLowBattery() {
-      showToast('🪫 LOW BATTERY ALERT (15%) — Plug in your powerbank so you don’t miss alarms!', 'danger');
-    }
-
-    function sendManualNudge() {
-      const msg = '📣 NUDGE FROM BRIDE/ADMIN: Everyone please check your schedule & update your status now!';
-      sendChatMessage(msg);
-      addLog('Admin sent a manual group nudge.');
-      showToast('Group nudge sent to live chat!', 'success');
-    }
-
-    function openCalculatorModal() {
-      document.getElementById('calc-modal').classList.remove('hidden');
-    }
+    function openBatteryInfo() { showToast('🔋 Tip: Charge phone to 100% before 11:00 AM pickup!', 'info'); }
+    function simulateLowBattery() { showToast('🪫 LOW BATTERY ALERT (15%) — Plug in your powerbank!', 'danger'); }
+    function openCalculatorModal() { document.getElementById('calc-modal').classList.remove('hidden'); }
 
     function calcInput(val) {
       const display = document.getElementById('calc-display');
-      if (val === 'C') {
-        calcExpr = '';
-        display.textContent = '0';
-      } else if (val === 'DEL') {
-        calcExpr = calcExpr.slice(0, -1);
-        display.textContent = calcExpr || '0';
-      } else if (val === '=') {
+      if (val === 'C') { calcExpr = ''; display.textContent = '0'; }
+      else if (val === 'DEL') { calcExpr = calcExpr.slice(0, -1); display.textContent = calcExpr || '0'; }
+      else if (val === '=') {
         try {
           if (/^[0-9+\-*/.() ]+$/.test(calcExpr)) {
             const res = Function('"use strict";return (' + calcExpr + ')')();
             calcExpr = String(Number(res.toFixed(4)));
             display.textContent = calcExpr;
           }
-        } catch {
-          display.textContent = 'Error';
-          calcExpr = '';
-        }
-      } else {
-        calcExpr += val;
-        display.textContent = calcExpr;
-      }
+        } catch { display.textContent = 'Error'; calcExpr = ''; }
+      } else { calcExpr += val; display.textContent = calcExpr; }
     }
 
     function openReuseModal() {
@@ -1823,12 +2280,12 @@
       const silentBtn = document.getElementById('silent-mode-btn');
       const silentBanner = document.getElementById('silent-banner');
       if (state.ceremonySilentMode) {
-        silentBtn.className = 'px-2.5 py-1 rounded-full text-xs font-bold flex items-center gap-1 bg-rose-600 text-white border-rose-600';
+        silentBtn.className = 'px-2 py-1 rounded-full text-[11px] font-bold flex items-center gap-0.5 bg-rose-600 text-white border-rose-600';
         document.getElementById('silent-mode-icon').textContent = '🤫';
         document.getElementById('silent-mode-label').textContent = 'Silent';
         silentBanner.classList.remove('hidden');
       } else {
-        silentBtn.className = 'px-2.5 py-1 rounded-full text-xs font-bold flex items-center gap-1 soft-box border-transparent';
+        silentBtn.className = 'px-2 py-1 rounded-full text-[11px] font-bold flex items-center gap-0.5 soft-box border-transparent';
         document.getElementById('silent-mode-icon').textContent = '🔔';
         document.getElementById('silent-mode-label').textContent = 'Sound';
         silentBanner.classList.add('hidden');
@@ -1887,44 +2344,93 @@
       document.getElementById('shared-checklist-items').innerHTML = renderItems(state.sharedChecklist, 'shared');
       document.getElementById('personal-checklist-items').innerHTML = renderItems(state.personalChecklist, 'personal');
 
+      // Render Kanban Columns
+      const cols = { todo: [], doing: [], done: [] };
+      state.sharedChecklist.forEach(t => {
+        const s = t.status || (t.done ? 'done' : 'todo');
+        if (cols[s]) cols[s].push(t);
+        else cols.todo.push(t);
+      });
+
+      const renderKanbanCard = (t) => `
+        <div class="card p-2.5 space-y-2 text-xs">
+          <div class="font-semibold leading-snug ${t.status === 'done' ? 'line-through text-muted' : ''}">${t.text}</div>
+          <div class="flex gap-1 justify-end text-[10px] font-bold">
+            ${t.status !== 'todo' ? `<button onclick="moveKanbanTask('${t.id}','todo')" class="px-2 py-0.5 rounded bg-slate-200 text-slate-800">← To Do</button>` : ''}
+            ${t.status !== 'doing' ? `<button onclick="moveKanbanTask('${t.id}','doing')" class="px-2 py-0.5 rounded bg-amber-200 text-amber-900">Doing</button>` : ''}
+            ${t.status !== 'done' ? `<button onclick="moveKanbanTask('${t.id}','done')" class="px-2 py-0.5 rounded bg-emerald-600 text-white">Done ✓</button>` : ''}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('kb-col-todo').innerHTML = cols.todo.map(renderKanbanCard).join('') || '<div class="text-[11px] text-muted text-center py-4">Empty</div>';
+      document.getElementById('kb-col-doing').innerHTML = cols.doing.map(renderKanbanCard).join('') || '<div class="text-[11px] text-muted text-center py-4">Empty</div>';
+      document.getElementById('kb-col-done').innerHTML = cols.done.map(renderKanbanCard).join('') || '<div class="text-[11px] text-muted text-center py-4">Empty</div>';
+      document.getElementById('kb-count-todo').textContent = cols.todo.length;
+      document.getElementById('kb-count-doing').textContent = cols.doing.length;
+      document.getElementById('kb-count-done').textContent = cols.done.length;
+
       const all = [...state.sharedChecklist, ...state.personalChecklist];
       const done = all.filter(i => i.done).length;
       const pct = all.length ? Math.round((done / all.length) * 100) : 0;
       document.getElementById('quest-progress-text').textContent = `${pct}% Complete`;
       document.getElementById('quest-progress-bar').style.width = `${pct}%`;
-
-      const canEditShared = ['Superadmin', 'Bride', 'Groom'].includes(state.user.role);
-      document.getElementById('bride-add-checklist-box').classList.toggle('hidden', !canEditShared);
     }
 
     function renderTeam() {
-      const filtered = state.teamMembers.filter(m => currentTeamFilter === 'all' || m.team === currentTeamFilter);
-      document.getElementById('active-count-badge').textContent = `${filtered.length} Active`;
+      // Update Dashboard KPIs
+      const onlineNow = state.teamMembers.filter(isMemberOnlineNow).length;
+      const readyCount = state.teamMembers.filter(m => /Ready|Arrived|Awake|Selfie|Copy/i.test(m.status || '')).length;
+      const lowBattCount = state.teamMembers.filter(m => typeof m.battery === 'number' && m.battery <= 30).length;
+      const totalSnoozes = state.teamMembers.reduce((sum, m) => sum + (m.snoozes || 0), 0);
+
+      document.getElementById('dash-online-now').textContent = onlineNow;
+      document.getElementById('dash-ready-count').textContent = readyCount;
+      document.getElementById('dash-low-batt').textContent = lowBattCount;
+      document.getElementById('dash-snoozes').textContent = totalSnoozes;
+
+      const filtered = state.teamMembers.filter(m => {
+        if (currentTeamFilter === 'all') return true;
+        if (currentTeamFilter === 'online') return isMemberOnlineNow(m);
+        return m.team === currentTeamFilter;
+      });
+
+      document.getElementById('active-count-badge').textContent = `${onlineNow} Online • ${state.teamMembers.length} Total`;
 
       const container = document.getElementById('team-member-list');
       if (filtered.length === 0) {
         container.innerHTML = `
           <div class="soft-box p-4 text-center text-xs text-muted space-y-1">
             <div class="text-lg">👥</div>
-            <div class="font-bold">No family members checked in yet</div>
-            <div>As soon as you or a family member enters their name &amp; taps a check-in button, their real status &amp; battery will appear live here!</div>
+            <div class="font-bold">No users in this view yet</div>
+            <div>Swipe down to refresh, or tap <strong>Tools → ▶ Run Test</strong> to check your Firebase live connection.</div>
           </div>
         `;
         return;
       }
 
-      container.innerHTML = filtered.map(m => `
-        <div class="soft-box p-2.5 flex items-center justify-between gap-2 text-xs">
-          <div class="min-w-0">
-            <div class="font-bold truncate">${m.name} <span class="font-normal text-muted">• ${m.role}</span></div>
-            <div class="text-[11px] font-semibold text-emerald-700">${m.status}</div>
+      container.innerHTML = filtered.map(m => {
+        const isOnline = isMemberOnlineNow(m);
+        const safeName = (m.name || 'Guest').replace(/'/g, "\\'");
+        return `
+          <div class="soft-box p-2.5 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0 flex-1">
+              <div class="font-bold truncate flex items-center gap-1.5">
+                <span class="inline-block w-2.5 h-2.5 rounded-full shrink-0 ${isOnline ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}"></span>
+                <span class="truncate">${m.name}</span>
+                <span class="font-normal text-muted text-[10px]">• ${m.role}</span>
+              </div>
+              <div class="text-[11px] font-semibold text-emerald-700 truncate pl-4">${m.status}</div>
+              <div class="text-[10px] text-muted pl-4">
+                ${isOnline ? '🟢 Active Now' : `Last seen ${m.lastSeen || '--'}`} • 🔋 ${m.battery !== null && m.battery !== undefined ? m.battery + '%' : 'N/A'} ${m.snoozes > 0 ? `• 😴 ${m.snoozes}` : ''}
+              </div>
+            </div>
+            <button onclick="openBuzzModal('${m.uid}', '${safeName}')" class="px-2.5 py-1.5 rounded-xl bg-rose-100 text-rose-800 font-extrabold text-[11px] shrink-0 active:scale-95">
+              🔔 Buzz
+            </button>
           </div>
-          <div class="text-right shrink-0 text-[11px]">
-            <div class="${(m.battery !== null && m.battery <= 35) ? 'text-rose-600 font-bold' : 'text-muted'}">🔋 ${m.battery !== null && m.battery !== undefined ? m.battery + '%' : 'N/A'}</div>
-            <div class="text-muted">${m.snoozes > 0 ? `😴 ${m.snoozes} snooze` : m.lastSeen}</div>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function renderChat() {
@@ -1936,7 +2442,7 @@
           <div class="soft-box p-4 text-center text-xs text-muted space-y-1">
             <div class="text-lg">💬</div>
             <div class="font-bold">No messages yet</div>
-            <div>Send the first real message to Ian &amp; Trixanne's Wedding group!</div>
+            <div>Send the first real message — swipe down to refresh anytime!</div>
           </div>
         `;
         return;
@@ -2000,6 +2506,9 @@
 
     Object.assign(window, {
       hideSplashScreen,
+      manualRefreshData,
+      openDiagnosticsFromBar,
+      runFullSystemDiagnostics,
       toggleMusicMute,
       openBatteryInfo,
       toggleCeremonySilentMode,
@@ -2007,9 +2516,15 @@
       quickCheckIn,
       openSelfieCheckInModal,
       selectDay,
+      setScheduleView,
+      setChecklistView,
+      moveKanbanTask,
       addSharedTask,
       addPersonalTask,
       filterTeam,
+      openBuzzModal,
+      sendBuzzNow,
+      dismissIncomingBuzz,
       shareGpsInChat,
       insertMention,
       sendChatMessage,
@@ -2020,7 +2535,6 @@
       savePreset,
       loadPreset,
       openCalculatorModal,
-      sendManualNudge,
       simulateLowBattery,
       toggleSimulateOffline,
       openReuseModal,
@@ -2048,7 +2562,17 @@
       updateCountdown();
       setInterval(updateCountdown, 1000);
       initBatteryMonitor();
+      initPullToRefresh();
       initCloudDatabase();
+
+      // Presence Heartbeat: Updates "Active Now" every 30 seconds while app is open
+      setInterval(() => {
+        if (state.user.name && isAppOnline() && cloudConnected) {
+          syncMyMemberCardToCloud();
+        }
+        renderTeam();
+        updateNetworkStatusUI();
+      }, 30000);
 
       const unlockAudioOnce = () => {
         startBackgroundMusic();
@@ -2071,9 +2595,7 @@
       setTimeout(() => {
         const splash = document.getElementById('splash-screen');
         if (splash) splash.classList.add('splash-hidden');
-        if (!state.user.name) {
-          openOnboardingModal();
-        }
+        if (!state.user.name) openOnboardingModal();
       }, 1800);
     })();
   </script>
