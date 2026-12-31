@@ -80,7 +80,7 @@
       min-height: 100vh;
     }
 
-    /* Mobile App Shell: Looks like a native Android app on desktop & full-screen on phone */
+    /* Mobile App Shell */
     #app-shell {
       width: 100%;
       max-width: 440px;
@@ -114,7 +114,6 @@
       font-family: Georgia, "Times New Roman", serif;
     }
 
-    /* Smooth animations */
     @keyframes pulseRing {
       0% { transform: scale(0.95); opacity: 0.9; }
       50% { transform: scale(1.05); opacity: 1; }
@@ -132,7 +131,6 @@
       animation: fadeSlideUp 0.2s ease-out;
     }
 
-    /* Splash Screen Smooth Fade-Out */
     #splash-screen {
       transition: opacity 0.55s ease, visibility 0.55s ease;
     }
@@ -142,7 +140,6 @@
       pointer-events: none;
     }
 
-    /* Custom scrollbar hiding for horizontal chips */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -184,7 +181,7 @@
     </div>
 
     <!-- =====================================================================
-         TOP HEADER (Wedding Title, Ceremony Silent Mode, Battery, Points)
+         TOP HEADER (Wedding Title, Music Mute, Battery, Ceremony Silent Mode)
          ===================================================================== -->
     <header class="sticky top-0 z-30 px-4 pt-3 pb-3 border-b" style="background-color: var(--bg-card); border-color: var(--border-soft);">
       <div class="flex items-center justify-between gap-2">
@@ -203,18 +200,15 @@
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
-          <!-- Background Music Quick Mute/Unmute -->
           <button onclick="toggleMusicMute()" id="header-music-btn" class="px-2 py-1 rounded-full text-xs font-semibold flex items-center gap-1 soft-box" title="Mute / Unmute Wedding Music">
             <span id="header-music-icon">🎵</span>
           </button>
 
-          <!-- Battery Pill -->
           <button onclick="openBatteryInfo()" id="battery-pill" class="px-2 py-1 rounded-full text-xs font-semibold flex items-center gap-1 soft-box" title="Phone Battery Status">
             <span id="battery-icon">🔋</span>
             <span id="battery-level">--%</span>
           </button>
 
-          <!-- Ceremony Silent Mode Quick Toggle -->
           <button onclick="toggleCeremonySilentMode()" id="silent-mode-btn" class="px-2.5 py-1 rounded-full text-xs font-bold flex items-center gap-1 transition-all border" title="Ceremony Silent Mode">
             <span id="silent-mode-icon">🔔</span>
             <span id="silent-mode-label">Sound</span>
@@ -244,7 +238,6 @@
            TAB 1: SCHEDULE & CHECK-IN (Default Home)
            =================================================================== -->
       <section id="tab-schedule" class="tab-panel space-y-4">
-        <!-- Countdown Hero Card -->
         <div class="rounded-2xl p-4 text-white shadow-md relative overflow-hidden" style="background: linear-gradient(135deg, #1a2b4c 0%, #2c4373 60%, #b84a62 100%);">
           <div class="flex items-start justify-between gap-2">
             <div>
@@ -326,7 +319,7 @@
         <!-- Itinerary List Container -->
         <div id="itinerary-list" class="space-y-2.5"></div>
 
-        <!-- Important Reminders Accordion -->
+        <!-- Important Reminders -->
         <div class="card p-3.5 space-y-2.5">
           <h3 class="text-sm font-bold flex items-center gap-1.5">📣 Important Reminders</h3>
           <div class="space-y-2 text-xs">
@@ -343,7 +336,6 @@
            TAB 2: CHECKLISTS (Shared Wedding + Personal Prep)
            =================================================================== -->
       <section id="tab-checklists" class="tab-panel hidden space-y-4">
-        <!-- Quest Points Progress -->
         <div class="card p-3.5">
           <div class="flex items-center justify-between mb-1.5">
             <span class="text-sm font-bold">🏆 Wedding Readiness Quest</span>
@@ -355,7 +347,6 @@
           <p class="text-[11px] text-muted mt-1.5">Check off tasks &amp; arrive on time to earn points!</p>
         </div>
 
-        <!-- Bride / Group Shared Checklist -->
         <div class="card p-3.5 space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-bold">💍 Wedding Group Checklist</h3>
@@ -363,14 +354,12 @@
           </div>
           <div id="shared-checklist-items" class="space-y-2"></div>
 
-          <!-- Only Bride, Groom, or Superadmin can add shared items -->
           <div id="bride-add-checklist-box" class="flex gap-2 pt-1">
             <input id="new-shared-task" type="text" placeholder="Bride/Admin: Add group task..." class="flex-1 px-3 py-2 rounded-xl text-xs border outline-none" style="background: var(--bg-soft); border-color: var(--border-soft);" />
             <button onclick="addSharedTask()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white" style="background-color: var(--accent-secondary);">Add</button>
           </div>
         </div>
 
-        <!-- Individual Personal Checklist -->
         <div class="card p-3.5 space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-bold">🎒 My Personal Prep List</h3>
@@ -388,14 +377,12 @@
            TAB 3: TEAM MONITOR & TIMESTAMPED CHAT
            =================================================================== -->
       <section id="tab-team" class="tab-panel hidden space-y-4">
-        <!-- Team Monitoring Dashboard (Bride/Groom/Admin/All) -->
         <div class="card p-3.5 space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-bold">👀 Live Family &amp; Van Monitor</h3>
-            <span id="active-count-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Active</span>
+            <span id="active-count-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">0 Active</span>
           </div>
 
-          <!-- Team Filter Pills -->
           <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
             <button onclick="filterTeam('all')" id="filter-all" class="px-3 py-1 rounded-full text-xs font-bold shrink-0 bg-slate-800 text-white">All</button>
             <button onclick="filterTeam('bride')" id="filter-bride" class="px-3 py-1 rounded-full text-xs font-bold shrink-0 soft-box">Bride's Team</button>
@@ -406,7 +393,6 @@
           <div id="team-member-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
         </div>
 
-        <!-- Timestamped Group Chat -->
         <div class="card p-3.5 space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-bold">💬 Wedding Group Chat</h3>
@@ -415,14 +401,12 @@
             </a>
           </div>
 
-          <!-- Offline Queue Notice (Shows automatically when signal is weak/offline) -->
           <div id="chat-offline-notice" class="hidden px-3 py-2 rounded-xl bg-amber-100 text-amber-900 text-[11px] font-semibold">
             📴 Offline Queue Active: Your messages are saved locally and will auto-sync as soon as signal returns!
           </div>
 
           <div id="chat-messages" class="space-y-2.5 max-h-64 overflow-y-auto pr-1"></div>
 
-          <!-- Quick Chat Actions -->
           <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
             <button onclick="shareGpsInChat()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold soft-box shrink-0">📍 Share GPS</button>
             <button onclick="openSelfieCheckInModal()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold soft-box shrink-0">📸 Photo to Drive</button>
@@ -443,19 +427,19 @@
       <section id="tab-tools" class="tab-panel hidden space-y-4">
         <!-- Profile & Role Card -->
         <div class="card p-3.5 flex items-center justify-between gap-2">
-          <div>
+          <div class="min-w-0">
             <div class="text-xs text-muted">Logged in as</div>
-            <div id="settings-profile-name" class="font-bold text-sm">--</div>
+            <div id="settings-profile-name" class="font-bold text-sm truncate">--</div>
             <div id="settings-profile-role" class="text-xs text-rose-600 font-semibold">--</div>
+            <div class="text-[10px] text-muted mt-1 break-all">Sync ID: <span id="settings-user-id" class="font-mono">Offline / Local</span></div>
           </div>
-          <button onclick="openOnboardingModal()" class="px-3 py-1.5 rounded-xl text-xs font-bold soft-box">Change Role</button>
+          <button onclick="openOnboardingModal()" class="px-3 py-1.5 rounded-xl text-xs font-bold soft-box shrink-0">Change Role</button>
         </div>
 
-        <!-- Alarm Mode & Presets -->
+        <!-- Alarm Mode, Music & Presets -->
         <div class="card p-3.5 space-y-3">
-          <h3 class="text-sm font-bold">⏰ Alarm &amp; Theme Settings</h3>
+          <h3 class="text-sm font-bold">⏰ Alarm, Music &amp; Theme Settings</h3>
 
-          <!-- Background Wedding Music Settings (100% Offline Synth) -->
           <div class="soft-box p-3 space-y-2.5 text-xs">
             <div class="flex items-center justify-between">
               <div>
@@ -493,7 +477,6 @@
             </div>
           </div>
 
-          <!-- Up to 2 Saved Default Setting Presets -->
           <div class="space-y-1.5 pt-1">
             <div class="text-xs font-bold">Saved Setting Presets (Max 2)</div>
             <div class="grid grid-cols-2 gap-2 text-xs">
@@ -545,7 +528,6 @@
             <button onclick="openReuseModal()" class="col-span-2 py-2 px-2 rounded-xl bg-slate-700 text-white font-bold">♻️ Reuse Event ID</button>
           </div>
 
-          <!-- Activity & Snooze Logs -->
           <div class="space-y-1.5">
             <div class="text-xs font-bold">📜 Live User &amp; Snooze Logs</div>
             <div id="admin-logs-list" class="soft-box p-2.5 max-h-40 overflow-y-auto space-y-1.5 text-[11px]"></div>
@@ -555,7 +537,7 @@
     </main>
 
     <!-- =====================================================================
-         BOTTOM NAVIGATION BAR (Kid-Friendly Large Touch Targets)
+         BOTTOM NAVIGATION BAR
          ===================================================================== -->
     <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] z-30 border-t px-2 py-1.5 grid grid-cols-4 gap-1" style="background-color: var(--bg-card); border-color: var(--border-soft);">
       <button onclick="switchTab('schedule')" id="nav-schedule" class="flex flex-col items-center py-1.5 rounded-xl font-bold text-[11px] transition">
@@ -576,14 +558,10 @@
       </button>
     </nav>
 
-    <!-- =====================================================================
-         TOAST NOTIFICATION BANNER (Replaces alert())
-         ===================================================================== -->
+    <!-- TOAST NOTIFICATION BANNER -->
     <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 w-[90%] max-w-[400px] z-50 pointer-events-none space-y-2"></div>
 
-    <!-- =====================================================================
-         MODAL 1: FULL-SCREEN ALARM OVERLAY (With Snooze, Dismiss & Remarks)
-         ===================================================================== -->
+    <!-- MODAL 1: FULL-SCREEN ALARM OVERLAY -->
     <div id="alarm-overlay" class="hidden fixed inset-0 z-50 flex flex-col items-center justify-center p-6 text-white text-center" style="background: linear-gradient(160deg, #1a2b4c 0%, #8f2d47 100%);">
       <div class="w-24 h-24 rounded-full bg-white/20 flex items-center justify-center text-5xl mb-4 animate-alarm-ring">
         ⏰
@@ -608,9 +586,7 @@
       </div>
     </div>
 
-    <!-- =====================================================================
-         MODAL 2: ROLE ONBOARDING MODAL
-         ===================================================================== -->
+    <!-- MODAL 2: ROLE ONBOARDING MODAL -->
     <div id="onboarding-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="card w-full max-w-sm p-5 space-y-4">
         <div class="text-center">
@@ -656,9 +632,7 @@
       </div>
     </div>
 
-    <!-- =====================================================================
-         MODAL 3: SELFIE ATTENDANCE + GPS + GOOGLE DRIVE UPLOAD
-         ===================================================================== -->
+    <!-- MODAL 3: SELFIE ATTENDANCE + GPS + GOOGLE DRIVE UPLOAD -->
     <div id="selfie-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="card w-full max-w-sm p-5 space-y-3.5">
         <div class="flex items-center justify-between">
@@ -687,9 +661,7 @@
       </div>
     </div>
 
-    <!-- =====================================================================
-         MODAL 4: IN-APP CALCULATOR (For KKB Food & Expenses)
-         ===================================================================== -->
+    <!-- MODAL 4: IN-APP CALCULATOR -->
     <div id="calc-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="card w-full max-w-xs p-4 space-y-3">
         <div class="flex items-center justify-between">
@@ -720,9 +692,7 @@
       </div>
     </div>
 
-    <!-- =====================================================================
-         MODAL 5: REUSE EVENT CONFIG (Future Projects)
-         ===================================================================== -->
+    <!-- MODAL 5: REUSE EVENT CONFIG -->
     <div id="reuse-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="card w-full max-w-sm p-5 space-y-3">
         <div class="flex items-center justify-between">
@@ -738,12 +708,47 @@
   </div>
 
   <!-- =========================================================================
-       APPLICATION LOGIC (Offline-First, LocalStorage Persistence, Alarms, RBAC)
+       APPLICATION LOGIC (Offline-First Local Storage + Real-Time Cloud Sync)
        ========================================================================= -->
-  <script>
-    const STORAGE_KEY = 'wedding_app_v1_state';
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      addDoc,
+      updateDoc,
+      collection,
+      onSnapshot,
+      increment,
+      enableIndexedDbPersistence
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // Complete Pre-loaded Itinerary for Ian & Trixanne Wedding (Jan 8–10, 2027)
+    // =========================================================================
+    // ✅ LIVE FIREBASE CONFIGURATION CONNECTED
+    // =========================================================================
+    const USER_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBFjam0-jxcOdw8XLUySOSh83sSNsUNYN4",
+      authDomain: "ian-trixanne-wedding.firebaseapp.com",
+      databaseURL: "https://ian-trixanne-wedding-default-rtdb.firebaseio.com",
+      projectId: "ian-trixanne-wedding",
+      storageBucket: "ian-trixanne-wedding.firebasestorage.app",
+      messagingSenderId: "21665100280",
+      appId: "1:21665100280:web:82def59c11c8fbb78e660d"
+    };
+    // =========================================================================
+
+    const LOCAL_STORAGE_KEY = 'ian_trixanne_wedding_app_v2';
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'ian-trixanne-wedding-2027';
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let cloudConnected = false;
+    let unsubscribers = [];
+
     const ITINERARY_DATA = {
       jan8: [
         { id: 'j8_1', time: '11:00 AM', title: 'Van Pickup & Departure', desc: 'Pickup: Bagong Silang Phase 1, Dutong Compound. White Hi-Ace (NDL 3228). Please be ready ahead of time!', silent: false, iso: '2027-01-08T11:00:00' },
@@ -770,76 +775,300 @@
       ]
     };
 
-    const DEFAULT_STATE = {
+    const INITIAL_SHARED_TASKS = [
+      { id: 's1', text: 'Confirm Van No. 1 seat (15 listed passengers only)', done: false, createdAt: 1 },
+      { id: 's2', text: 'Charge phone & powerbank to 100% before Jan 8', done: false, createdAt: 2 },
+      { id: 's3', text: 'Turn ON Ceremony Silent Mode at 1:30 PM on Jan 9', done: false, createdAt: 3 },
+      { id: 's4', text: 'Double-check room belongings before 10:00 AM Jan 10', done: false, createdAt: 4 }
+    ];
+
+    let state = {
       eventId: 'ian-trixanne-2027',
       eventTitle: 'Ian & Trixanne',
-      user: { name: '', role: 'Superadmin', status: 'Not checked in', points: 20 },
+      user: { name: '', role: 'Van No. 1 Companion', status: 'Not checked in', points: 0, snoozes: 0, battery: null },
       theme: 'day',
       ceremonySilentMode: false,
-      alarmDisplayMode: 'fullscreen', // 'fullscreen' or 'banner'
+      alarmDisplayMode: 'fullscreen',
       musicMuted: false,
-      musicVolume: 35, // 0 to 100
+      musicVolume: 35,
       simulateOffline: false,
       activeDay: 'jan8',
       alarmsEnabled: { j8_1: true, j9_1: true, j9_6: true, j10_1: true },
       presets: { 1: null, 2: null },
-      sharedChecklist: [
-        { id: 's1', text: 'Confirm Van No. 1 seat (15 listed passengers only)', done: true },
-        { id: 's2', text: 'Charge phone & powerbank to 100% before Jan 8', done: false },
-        { id: 's3', text: 'Turn ON Ceremony Silent Mode at 1:30 PM on Jan 9', done: false },
-        { id: 's4', text: 'Double-check room belongings before 10:00 AM Jan 10', done: false }
-      ],
+      sharedChecklist: [...INITIAL_SHARED_TASKS],
       personalChecklist: [
         { id: 'p1', text: 'Wedding Outfit / Gown / Barong & Shoes', done: false },
         { id: 'p2', text: 'Towel & Swimwear (for Luxur pool)', done: false },
         { id: 'p3', text: 'Phone Charger & Powerbank', done: false },
         { id: 'p4', text: 'KKB Food Money (Jan 8 travel & Jan 10 pauwi)', done: false }
       ],
-      teamMembers: [
-        { name: 'Trixanne', role: 'Bride', team: 'bride', status: 'Ready & Excited 💍', battery: 92, snoozes: 0, lastSeen: 'Just now' },
-        { name: 'Ian', role: 'Groom', team: 'groom', status: 'Ready ✅', battery: 88, snoozes: 0, lastSeen: '2m ago' },
-        { name: 'Benedict Ciego', role: 'Driver (NDL 3228)', team: 'van1', status: 'Van Ready 🚐', battery: 95, snoozes: 0, lastSeen: '5m ago' },
-        { name: 'Ken Zeimon', role: 'Van No. 1', team: 'van1', status: 'Packing 🎒', battery: 74, snoozes: 1, lastSeen: '10m ago' },
-        { name: 'Criz', role: 'Van No. 1', team: 'van1', status: 'Ready ✅', battery: 81, snoozes: 0, lastSeen: '12m ago' },
-        { name: 'Drake', role: 'Van No. 1', team: 'van1', status: 'Charging phone 🔋', battery: 34, snoozes: 2, lastSeen: '15m ago' },
-        { name: 'Demi', role: 'Van No. 1', team: 'van1', status: 'Ready ✅', battery: 90, snoozes: 0, lastSeen: '8m ago' },
-        { name: 'Jaymark (Jaye)', role: 'Entourage', team: 'bride', status: 'Ready ✅', battery: 85, snoozes: 0, lastSeen: '18m ago' },
-        { name: 'Shiena', role: 'Entourage', team: 'bride', status: 'HMUA Prep 💄', battery: 79, snoozes: 0, lastSeen: '6m ago' },
-        { name: 'Pamela (Pam)', role: 'Entourage', team: 'bride', status: 'Ready ✅', battery: 83, snoozes: 0, lastSeen: '9m ago' }
-      ],
-      messages: [
-        { id: 'm1', sender: 'Trixanne (Bride)', text: 'Everyone, please be on time sa Jan 8, 11:00 AM pickup! ❤️', time: '09:00 AM', likes: 5, synced: true },
-        { id: 'm2', sender: 'Benedict Ciego (Driver)', text: 'Copy po! White Toyota Hi-Ace NDL 3228 ready sa Dutong Compound.', time: '09:05 AM', likes: 4, synced: true }
-      ],
-      logs: [
-        { time: '09:00 AM', text: 'System initialized for Ian & Trixanne Wedding (Jan 8–10, 2027).' }
-      ]
+      teamMembers: [],
+      messages: [],
+      queuedMessages: [],
+      logs: []
     };
 
-    let state = loadState();
     let currentTeamFilter = 'all';
     let lastCapturedGps = '';
     let calcExpr = '';
     let alarmAudioInterval = null;
 
-    // Background Wedding Music State (100% Offline Web Audio API Melody)
+    // 100% Offline Wedding Music Synth
     let bgmCtx = null;
     let bgmMasterGain = null;
     let bgmLoopTimer = null;
     let bgmNoteIndex = 0;
     let bgmStarted = false;
 
-    // Gentle romantic Canon-in-D inspired wedding music box notes (Hz)
     const WEDDING_MELODY_HZ = [
-      523.25, 659.25, 783.99, 659.25, // C5 E5 G5 E5
-      493.88, 587.33, 783.99, 587.33, // B4 D5 G5 D5
-      440.00, 523.25, 659.25, 523.25, // A4 C5 E5 C5
-      392.00, 493.88, 587.33, 493.88, // G4 B4 D5 B4
-      349.23, 440.00, 523.25, 440.00, // F4 A4 C5 A4
-      329.63, 392.00, 523.25, 392.00, // E4 G4 C5 G4
-      349.23, 440.00, 523.25, 440.00, // F4 A4 C5 A4
-      392.00, 493.88, 587.33, 783.99  // G4 B4 D5 G5
+      523.25, 659.25, 783.99, 659.25,
+      493.88, 587.33, 783.99, 587.33,
+      440.00, 523.25, 659.25, 523.25,
+      392.00, 493.88, 587.33, 493.88,
+      349.23, 440.00, 523.25, 440.00,
+      329.63, 392.00, 523.25, 392.00,
+      349.23, 440.00, 523.25, 440.00,
+      392.00, 493.88, 587.33, 783.99
     ];
+
+    // =========================================================================
+    // OFFLINE-FIRST LOCAL STORAGE (Saves immediately on phone even with 0 signal)
+    // =========================================================================
+    function saveLocalState() {
+      try {
+        const toStore = {
+          eventId: state.eventId,
+          eventTitle: state.eventTitle,
+          user: state.user,
+          theme: state.theme,
+          ceremonySilentMode: state.ceremonySilentMode,
+          alarmDisplayMode: state.alarmDisplayMode,
+          musicMuted: state.musicMuted,
+          musicVolume: state.musicVolume,
+          alarmsEnabled: state.alarmsEnabled,
+          presets: state.presets,
+          personalChecklist: state.personalChecklist,
+          queuedMessages: state.queuedMessages
+        };
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(toStore));
+      } catch (e) {}
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (saved.eventId) state.eventId = saved.eventId;
+        if (saved.eventTitle) state.eventTitle = saved.eventTitle;
+        if (saved.user) state.user = { ...state.user, ...saved.user };
+        if (saved.theme) state.theme = saved.theme;
+        if (typeof saved.ceremonySilentMode === 'boolean') state.ceremonySilentMode = saved.ceremonySilentMode;
+        if (saved.alarmDisplayMode) state.alarmDisplayMode = saved.alarmDisplayMode;
+        if (typeof saved.musicMuted === 'boolean') state.musicMuted = saved.musicMuted;
+        if (typeof saved.musicVolume === 'number') state.musicVolume = saved.musicVolume;
+        if (saved.alarmsEnabled) state.alarmsEnabled = saved.alarmsEnabled;
+        if (saved.presets) state.presets = saved.presets;
+        if (Array.isArray(saved.personalChecklist)) state.personalChecklist = saved.personalChecklist;
+        if (Array.isArray(saved.queuedMessages)) state.queuedMessages = saved.queuedMessages;
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // REAL-TIME FIRESTORE INITIALIZATION
+    // =========================================================================
+    function getActiveFirebaseConfig() {
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        try {
+          return JSON.parse(__firebase_config);
+        } catch (e) {}
+      }
+      if (USER_FIREBASE_CONFIG.apiKey && USER_FIREBASE_CONFIG.projectId) {
+        return USER_FIREBASE_CONFIG;
+      }
+      return null;
+    }
+
+    async function initCloudDatabase() {
+      const config = getActiveFirebaseConfig();
+      if (!config) {
+        cloudConnected = false;
+        document.getElementById('settings-user-id').textContent = 'Standalone Mode (Paste Firebase Config for Live Sync)';
+        updateNetworkStatusUI();
+        return;
+      }
+
+      try {
+        const app = initializeApp(config);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        try {
+          await enableIndexedDbPersistence(db);
+        } catch (persistErr) {}
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        onAuthStateChanged(auth, async (user) => {
+          if (!user) return;
+          currentUser = user;
+          cloudConnected = true;
+          document.getElementById('settings-user-id').textContent = user.uid;
+          updateNetworkStatusUI();
+
+          await loadUserProfileFromCloud();
+          subscribeToLiveCollections();
+          if (state.user.name) syncMyMemberCardToCloud();
+          syncQueuedMessages();
+        });
+      } catch (err) {
+        console.error('Cloud DB connection error:', err);
+        cloudConnected = false;
+        updateNetworkStatusUI();
+        showToast('Running in standalone offline mode.', 'warn');
+      }
+    }
+
+    function getTeamBucketFromRole(role) {
+      if (role === 'Bride' || role === "Bride's Family" || role === 'Entourage') return 'bride';
+      if (role === 'Groom' || role === "Groom's Family") return 'groom';
+      return 'van1';
+    }
+
+    async function loadUserProfileFromCloud() {
+      if (!currentUser || !db) return;
+      try {
+        const profileRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'main');
+        const snap = await getDoc(profileRef);
+        if (snap.exists()) {
+          const data = snap.data();
+          if (data.user && data.user.name) state.user = { ...state.user, ...data.user };
+          if (data.theme) state.theme = data.theme;
+          if (typeof data.ceremonySilentMode === 'boolean') state.ceremonySilentMode = data.ceremonySilentMode;
+          if (data.alarmDisplayMode) state.alarmDisplayMode = data.alarmDisplayMode;
+          if (typeof data.musicMuted === 'boolean') state.musicMuted = data.musicMuted;
+          if (typeof data.musicVolume === 'number') state.musicVolume = data.musicVolume;
+          if (data.alarmsEnabled) state.alarmsEnabled = data.alarmsEnabled;
+          if (data.presets) state.presets = data.presets;
+          if (Array.isArray(data.personalChecklist)) state.personalChecklist = data.personalChecklist;
+          if (data.eventId) state.eventId = data.eventId;
+          if (data.eventTitle) state.eventTitle = data.eventTitle;
+
+          saveLocalState();
+          document.documentElement.setAttribute('data-theme', state.theme === 'day' ? '' : state.theme);
+          updateBgmGain();
+          renderAll();
+        }
+      } catch (err) {
+        console.error('Error loading user profile:', err);
+      }
+    }
+
+    async function saveUserProfile() {
+      saveLocalState();
+      if (!currentUser || !db) return;
+      try {
+        const profileRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'main');
+        await setDoc(profileRef, {
+          user: state.user,
+          theme: state.theme,
+          ceremonySilentMode: state.ceremonySilentMode,
+          alarmDisplayMode: state.alarmDisplayMode,
+          musicMuted: state.musicMuted,
+          musicVolume: state.musicVolume,
+          alarmsEnabled: state.alarmsEnabled,
+          presets: state.presets,
+          personalChecklist: state.personalChecklist,
+          eventId: state.eventId,
+          eventTitle: state.eventTitle,
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (err) {
+        console.error('Error saving user profile:', err);
+      }
+    }
+
+    async function syncMyMemberCardToCloud() {
+      if (!state.user.name) return;
+      const memberData = {
+        uid: currentUser ? currentUser.uid : 'local_user',
+        name: state.user.name,
+        role: state.user.role,
+        team: getTeamBucketFromRole(state.user.role),
+        status: state.user.status || 'Active',
+        battery: state.user.battery,
+        snoozes: state.user.snoozes || 0,
+        lastSeen: getTimestamp(),
+        updatedAt: Date.now()
+      };
+
+      const idx = state.teamMembers.findIndex(m => m.uid === memberData.uid);
+      if (idx >= 0) state.teamMembers[idx] = memberData;
+      else state.teamMembers.unshift(memberData);
+      renderTeam();
+
+      if (!currentUser || !db || !isAppOnline()) return;
+      try {
+        const memberRef = doc(db, 'artifacts', appId, 'public', 'data', 'members', currentUser.uid);
+        await setDoc(memberRef, memberData, { merge: true });
+      } catch (err) {
+        console.error('Error syncing member card:', err);
+      }
+    }
+
+    function subscribeToLiveCollections() {
+      if (!currentUser || !db) return;
+      unsubscribers.forEach(fn => fn());
+      unsubscribers = [];
+
+      const membersRef = collection(db, 'artifacts', appId, 'public', 'data', 'members');
+      unsubscribers.push(onSnapshot(membersRef, (snapshot) => {
+        const list = [];
+        snapshot.forEach(docSnap => list.push({ uid: docSnap.id, ...docSnap.data() }));
+        list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        state.teamMembers = list;
+        renderTeam();
+      }, (err) => console.error('Members listener error:', err)));
+
+      const messagesRef = collection(db, 'artifacts', appId, 'public', 'data', 'messages');
+      unsubscribers.push(onSnapshot(messagesRef, (snapshot) => {
+        const list = [];
+        snapshot.forEach(docSnap => list.push({ id: docSnap.id, ...docSnap.data(), synced: true }));
+        list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        state.messages = list;
+        renderChat();
+        const chatBox = document.getElementById('chat-messages');
+        if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+      }, (err) => console.error('Chat listener error:', err)));
+
+      const checklistRef = collection(db, 'artifacts', appId, 'public', 'data', 'shared_checklist');
+      unsubscribers.push(onSnapshot(checklistRef, async (snapshot) => {
+        if (snapshot.empty) {
+          for (const task of INITIAL_SHARED_TASKS) {
+            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'shared_checklist', task.id), task);
+          }
+          return;
+        }
+        const list = [];
+        snapshot.forEach(docSnap => list.push({ id: docSnap.id, ...docSnap.data() }));
+        list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        state.sharedChecklist = list;
+        renderChecklists();
+      }, (err) => console.error('Checklist listener error:', err)));
+
+      const logsRef = collection(db, 'artifacts', appId, 'public', 'data', 'logs');
+      unsubscribers.push(onSnapshot(logsRef, (snapshot) => {
+        const list = [];
+        snapshot.forEach(docSnap => list.push({ id: docSnap.id, ...docSnap.data() }));
+        list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        state.logs = list.slice(0, 50);
+        renderAdminLogs();
+      }, (err) => console.error('Logs listener error:', err)));
+    }
 
     // =========================================================================
     // 100% OFFLINE BACKGROUND WEDDING MUSIC ENGINE
@@ -862,9 +1091,7 @@
           bgmStarted = true;
           bgmLoopTimer = setInterval(playNextWeddingNote, 680);
         }
-      } catch (err) {
-        // Browser may wait for first tap before unlocking audio
-      }
+      } catch (err) {}
     }
 
     function playNextWeddingNote() {
@@ -879,7 +1106,6 @@
       const osc = bgmCtx.createOscillator();
       const noteGain = bgmCtx.createGain();
 
-      // Soft warm triangle wave for music-box / harp wedding tone
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(freq, now);
 
@@ -903,7 +1129,7 @@
     function toggleMusicMute() {
       startBackgroundMusic();
       state.musicMuted = !state.musicMuted;
-      saveState();
+      saveUserProfile();
       updateBgmGain();
       renderMusicControls();
       showToast(state.musicMuted ? '🔇 Wedding Music Muted' : `🎵 Wedding Music Playing (${state.musicVolume}%)`, 'info');
@@ -915,7 +1141,7 @@
       if (state.musicVolume > 0 && state.musicMuted) {
         state.musicMuted = false;
       }
-      saveState();
+      saveUserProfile();
       updateBgmGain();
       renderMusicControls();
     }
@@ -942,25 +1168,40 @@
 
     function toggleSimulateOffline() {
       state.simulateOffline = !state.simulateOffline;
-      saveState();
       updateNetworkStatusUI();
       if (isAppOnline()) {
         syncQueuedMessages();
+        syncMyMemberCardToCloud();
       } else {
         showToast('📴 Offline Mode Simulated — Alarms & Checklists still work 100%!', 'warn');
       }
     }
 
-    function syncQueuedMessages() {
+    async function syncQueuedMessages() {
+      if (!isAppOnline() || !currentUser || !db || state.queuedMessages.length === 0) return;
+      const toSend = [...state.queuedMessages];
+      state.queuedMessages = [];
       let syncedCount = 0;
-      state.messages.forEach(m => {
-        if (m.synced === false) {
-          m.synced = true;
+
+      for (const msg of toSend) {
+        try {
+          const messagesRef = collection(db, 'artifacts', appId, 'public', 'data', 'messages');
+          await addDoc(messagesRef, {
+            sender: msg.sender,
+            senderUid: currentUser.uid,
+            text: msg.text,
+            time: msg.time,
+            likes: 0,
+            createdAt: msg.createdAt
+          });
           syncedCount++;
+        } catch (err) {
+          state.queuedMessages.push(msg);
         }
-      });
+      }
+
+      saveLocalState();
       if (syncedCount > 0) {
-        saveState();
         renderChat();
         addLog(`📶 Signal returned: Auto-synced ${syncedCount} offline chat message(s).`);
         showToast(`📶 Back Online! Auto-synced ${syncedCount} queued message(s).`, 'success');
@@ -975,10 +1216,15 @@
       const offlineNotice = document.getElementById('chat-offline-notice');
       const simBtn = document.getElementById('btn-sim-offline');
 
-      if (online) {
+      if (online && cloudConnected) {
         bar.className = 'mt-2 px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center justify-between transition-all bg-emerald-100 text-emerald-900';
-        text.textContent = '🟢 Standalone Active • Alarms & Checklists work offline';
-        badge.textContent = '📶 Chat Online';
+        text.textContent = '🟢 Live Cloud Sync • Offline Alarms Ready';
+        badge.textContent = '📶 Live Sync';
+        if (offlineNotice) offlineNotice.classList.add('hidden');
+      } else if (online && !cloudConnected) {
+        bar.className = 'mt-2 px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center justify-between transition-all bg-blue-100 text-blue-900';
+        text.textContent = '📱 Standalone Mode • Add Firebase Config for Group Sync';
+        badge.textContent = 'Local Only';
         if (offlineNotice) offlineNotice.classList.add('hidden');
       } else {
         bar.className = 'mt-2 px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center justify-between transition-all bg-amber-100 text-amber-900';
@@ -992,40 +1238,28 @@
       }
     }
 
-    // =========================================================================
-    // STATE PERSISTENCE (Safe LocalStorage with Error Handling)
-    // =========================================================================
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(DEFAULT_STATE);
-        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
-      } catch (err) {
-        return structuredClone(DEFAULT_STATE);
-      }
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (err) {
-        console.warn('Could not save state:', err);
-      }
-    }
-
     function getTimestamp() {
       return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     }
 
-    function addLog(text) {
-      state.logs.unshift({ time: getTimestamp(), text });
-      if (state.logs.length > 40) state.logs.pop();
-      saveState();
-      renderAdminLogs();
+    async function addLog(text) {
+      const entry = { time: getTimestamp(), text, createdAt: Date.now() };
+      if (!cloudConnected || !currentUser || !db || !isAppOnline()) {
+        state.logs.unshift(entry);
+        if (state.logs.length > 50) state.logs.pop();
+        renderAdminLogs();
+        return;
+      }
+      try {
+        const logsRef = collection(db, 'artifacts', appId, 'public', 'data', 'logs');
+        await addDoc(logsRef, entry);
+      } catch (err) {
+        console.error('Error writing log:', err);
+      }
     }
 
     // =========================================================================
-    // TOAST NOTIFICATIONS (Zero alert() / confirm())
+    // TOAST NOTIFICATIONS
     // =========================================================================
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
@@ -1065,7 +1299,7 @@
     function setTheme(themeName) {
       state.theme = themeName;
       document.documentElement.setAttribute('data-theme', themeName === 'day' ? '' : themeName);
-      saveState();
+      saveUserProfile();
       showToast(`Theme changed to ${themeName.toUpperCase()}`, 'info');
     }
 
@@ -1074,7 +1308,7 @@
     // =========================================================================
     function openOnboardingModal() {
       document.getElementById('onboard-name').value = state.user.name || '';
-      document.getElementById('onboard-role').value = state.user.role || 'Superadmin';
+      document.getElementById('onboard-role').value = state.user.role || 'Van No. 1 Companion';
       document.getElementById('onboarding-modal').classList.remove('hidden');
     }
 
@@ -1083,7 +1317,7 @@
       document.getElementById('onboard-role').value = role;
     }
 
-    function saveOnboarding() {
+    async function saveOnboarding() {
       const name = document.getElementById('onboard-name').value.trim();
       const role = document.getElementById('onboard-role').value;
       if (!name) {
@@ -1092,11 +1326,15 @@
       }
       state.user.name = name;
       state.user.role = role;
-      saveState();
+      if (state.user.status === 'Not checked in') {
+        state.user.status = 'Online & Joined ✅';
+      }
       document.getElementById('onboarding-modal').classList.add('hidden');
-      addLog(`${name} (${role}) joined the app.`);
+      await saveUserProfile();
+      await syncMyMemberCardToCloud();
+      addLog(`${name} (${role}) joined the wedding app.`);
       renderAll();
-      showToast(`Welcome, ${name}!`, 'success');
+      showToast(`Welcome, ${name}! You are now live on the monitor.`, 'success');
     }
 
     // =========================================================================
@@ -1104,11 +1342,11 @@
     // =========================================================================
     function toggleCeremonySilentMode() {
       state.ceremonySilentMode = !state.ceremonySilentMode;
-      saveState();
+      saveUserProfile();
       updateBgmGain();
       renderHeader();
       renderMusicControls();
-      addLog(`Ceremony Silent Mode turned ${state.ceremonySilentMode ? 'ON' : 'OFF'}.`);
+      addLog(`${state.user.name || 'Guest'} turned Ceremony Silent Mode ${state.ceremonySilentMode ? 'ON' : 'OFF'}.`);
       showToast(
         state.ceremonySilentMode
           ? '🤫 Ceremony Silent Mode ON — Music muted & quiet visual alerts only'
@@ -1119,7 +1357,7 @@
 
     function toggleAlarmDisplayMode() {
       state.alarmDisplayMode = state.alarmDisplayMode === 'fullscreen' ? 'banner' : 'fullscreen';
-      saveState();
+      saveUserProfile();
       renderSettings();
       showToast(`Alarm Mode: ${state.alarmDisplayMode === 'fullscreen' ? 'Full-Screen Overlay' : 'Quiet Banner'}`, 'info');
     }
@@ -1132,17 +1370,15 @@
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
-        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.18); // A5
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.18);
         gain.gain.setValueAtTime(0.15, ctx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start();
         osc.stop(ctx.currentTime + 0.6);
-      } catch (e) {
-        // Ignore if browser blocks audio before gesture
-      }
+      } catch (e) {}
     }
 
     function triggerAlarmOverlay(title, subtitle, forceOverlay = false) {
@@ -1175,9 +1411,13 @@
       const remark = document.getElementById('alarm-remark-input').value.trim();
       stopAlarmSound();
       const userName = state.user.name || 'Guest';
+      state.user.snoozes = (state.user.snoozes || 0) + 1;
+      state.user.status = remark ? `Snoozed (${remark}) 😴` : 'Snoozed 😴';
+      saveUserProfile();
+      syncMyMemberCardToCloud();
       addLog(`😴 ${userName} SNOOZED alarm (${mins}m)${remark ? ` — "${remark}"` : ''}`);
-      updateMyTeamRecord('Snoozed 😴', true);
-      showToast(`Snoozed for ${mins} mins. Logged for Bride/Groom.`, 'warn');
+      renderHeader();
+      showToast(`Snoozed for ${mins} mins. Synced to Bride/Groom.`, 'warn');
     }
 
     function handleAlarmDismiss() {
@@ -1185,9 +1425,10 @@
       stopAlarmSound();
       const userName = state.user.name || 'Guest';
       state.user.points += 10;
+      state.user.status = remark ? `Awake: ${remark}` : 'Awake & Ready ✅';
+      saveUserProfile();
+      syncMyMemberCardToCloud();
       addLog(`✅ ${userName} DISMISSED alarm (+10 pts)${remark ? ` — "${remark}"` : ''}`);
-      updateMyTeamRecord(remark ? `Awake: ${remark}` : 'Awake & Ready ✅', false);
-      saveState();
       renderHeader();
       showToast('Awesome! +10 points for being on time! 🎉', 'success');
     }
@@ -1197,44 +1438,32 @@
     // =========================================================================
     function selectDay(dayKey) {
       state.activeDay = dayKey;
-      saveState();
       renderSchedule();
     }
 
     function toggleItemAlarm(itemId) {
       state.alarmsEnabled[itemId] = !state.alarmsEnabled[itemId];
-      saveState();
+      saveUserProfile();
       renderSchedule();
       showToast(state.alarmsEnabled[itemId] ? '⏰ Alarm enabled for this event' : '🔕 Alarm turned off', 'info');
     }
 
     function quickCheckIn(statusText, pts) {
+      if (!state.user.name) {
+        openOnboardingModal();
+        showToast('Enter your name first to check in!', 'warn');
+        return;
+      }
       state.user.status = statusText;
       state.user.points += pts;
-      updateMyTeamRecord(statusText, false);
-      addLog(`📍 ${state.user.name || 'Guest'} checked in: ${statusText}`);
-      saveState();
+      saveUserProfile();
+      syncMyMemberCardToCloud();
+      addLog(`📍 ${state.user.name} checked in: ${statusText}`);
       renderAll();
-      showToast(`Status updated: ${statusText} (+${pts} pts)`, 'success');
-    }
-
-    function updateMyTeamRecord(statusText, incrementSnooze) {
-      const myName = state.user.name || 'Guest';
-      let existing = state.teamMembers.find(m => m.name.toLowerCase() === myName.toLowerCase());
-      if (!existing) {
-        existing = { name: myName, role: state.user.role, team: 'van1', status: statusText, battery: 90, snoozes: 0, lastSeen: 'Just now' };
-        state.teamMembers.unshift(existing);
-      } else {
-        existing.status = statusText;
-        existing.lastSeen = 'Just now';
-        if (incrementSnooze) existing.snoozes = (existing.snoozes || 0) + 1;
-      }
-      saveState();
-      renderTeam();
+      showToast(`Live status updated: ${statusText} (+${pts} pts)`, 'success');
     }
 
     function updateCountdown() {
-      // Target: Jan 8, 2027 11:00 AM (Van Pickup)
       const target = new Date('2027-01-08T11:00:00').getTime();
       const now = Date.now();
       const diff = Math.max(0, target - now);
@@ -1252,28 +1481,55 @@
     // =========================================================================
     // CHECKLISTS
     // =========================================================================
-    function toggleChecklist(listType, id) {
-      const list = listType === 'shared' ? state.sharedChecklist : state.personalChecklist;
-      const item = list.find(i => i.id === id);
-      if (item) {
-        item.done = !item.done;
-        if (item.done) state.user.points += 5;
-        saveState();
+    async function toggleChecklist(listType, id) {
+      if (listType === 'shared') {
+        const item = state.sharedChecklist.find(i => i.id === id);
+        if (!item) return;
+        const newDone = !item.done;
+        item.done = newDone;
+        if (newDone) state.user.points += 5;
+        saveUserProfile();
         renderChecklists();
         renderHeader();
+
+        if (currentUser && db && isAppOnline()) {
+          try {
+            await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'shared_checklist', id), { done: newDone });
+          } catch (err) {
+            console.error('Error updating shared checklist:', err);
+          }
+        }
+      } else {
+        const item = state.personalChecklist.find(i => i.id === id);
+        if (item) {
+          item.done = !item.done;
+          if (item.done) state.user.points += 5;
+          saveUserProfile();
+          renderChecklists();
+          renderHeader();
+        }
       }
     }
 
-    function addSharedTask() {
+    async function addSharedTask() {
       const input = document.getElementById('new-shared-task');
       const text = input.value.trim();
       if (!text) return;
-      state.sharedChecklist.push({ id: 's_' + Date.now(), text, done: false });
       input.value = '';
+
+      const newTask = { text, done: false, createdAt: Date.now() };
+      if (currentUser && db && isAppOnline()) {
+        try {
+          await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'shared_checklist'), newTask);
+        } catch (err) {
+          console.error('Error adding shared task:', err);
+        }
+      } else {
+        state.sharedChecklist.push({ id: 's_' + Date.now(), ...newTask });
+        renderChecklists();
+      }
       addLog(`💍 ${state.user.name || 'Bride/Admin'} added group task: "${text}"`);
-      saveState();
-      renderChecklists();
-      showToast('Added to Wedding Group Checklist!', 'success');
+      showToast('Added to Live Wedding Checklist!', 'success');
     }
 
     function addPersonalTask() {
@@ -1282,13 +1538,13 @@
       if (!text) return;
       state.personalChecklist.push({ id: 'p_' + Date.now(), text, done: false });
       input.value = '';
-      saveState();
+      saveUserProfile();
       renderChecklists();
       showToast('Added to your personal list!', 'success');
     }
 
     // =========================================================================
-    // TEAM MONITOR & GROUP CHAT
+    // TEAM MONITOR & REAL-TIME GROUP CHAT
     // =========================================================================
     function filterTeam(filterKey) {
       currentTeamFilter = filterKey;
@@ -1303,26 +1559,61 @@
       renderTeam();
     }
 
-    function sendChatMessage(customText = null) {
+    async function sendChatMessage(customText = null) {
+      if (!state.user.name) {
+        openOnboardingModal();
+        showToast('Please enter your name before chatting!', 'warn');
+        return;
+      }
       const input = document.getElementById('chat-input');
       const text = customText || input.value.trim();
       if (!text) return;
-      const onlineNow = isAppOnline();
-      state.messages.push({
-        id: 'm_' + Date.now(),
-        sender: `${state.user.name || 'Guest'} (${state.user.role})`,
+      if (!customText) input.value = '';
+
+      const msgPayload = {
+        sender: `${state.user.name} (${state.user.role})`,
+        senderUid: currentUser ? currentUser.uid : 'local',
         text,
         time: getTimestamp(),
         likes: 0,
-        synced: onlineNow
-      });
-      if (!customText) input.value = '';
-      saveState();
-      renderChat();
-      const chatBox = document.getElementById('chat-messages');
-      chatBox.scrollTop = chatBox.scrollHeight;
-      if (!onlineNow) {
-        showToast('⏳ Offline: Message saved locally. Will auto-sync when online!', 'warn');
+        createdAt: Date.now()
+      };
+
+      if (isAppOnline() && currentUser && db) {
+        try {
+          await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'messages'), msgPayload);
+        } catch (err) {
+          state.queuedMessages.push({ id: 'q_' + Date.now(), ...msgPayload, synced: false });
+          saveLocalState();
+          renderChat();
+          showToast('⏳ Queued offline — will auto-sync when signal improves.', 'warn');
+        }
+      } else {
+        state.queuedMessages.push({ id: 'q_' + Date.now(), ...msgPayload, synced: false });
+        saveLocalState();
+        renderChat();
+        const chatBox = document.getElementById('chat-messages');
+        if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+        showToast(cloudConnected ? '⏳ Offline: Saved locally & will auto-sync!' : 'Saved locally (Add Firebase Config to share with family).', 'warn');
+      }
+    }
+
+    async function likeMessage(msgId) {
+      if (currentUser && db && isAppOnline() && !msgId.startsWith('q_')) {
+        try {
+          await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'messages', msgId), {
+            likes: increment(1)
+          });
+        } catch (err) {
+          console.error('Error liking message:', err);
+        }
+      } else {
+        const msg = state.queuedMessages.find(m => m.id === msgId) || state.messages.find(m => m.id === msgId);
+        if (msg) {
+          msg.likes = (msg.likes || 0) + 1;
+          saveLocalState();
+          renderChat();
+        }
       }
     }
 
@@ -1411,7 +1702,7 @@
         musicMuted: state.musicMuted,
         musicVolume: state.musicVolume
       };
-      saveState();
+      saveUserProfile();
       showToast(`Saved current settings to Preset ${slot}!`, 'success');
     }
 
@@ -1426,7 +1717,7 @@
       state.alarmDisplayMode = p.alarmDisplayMode;
       if (typeof p.musicMuted === 'boolean') state.musicMuted = p.musicMuted;
       if (typeof p.musicVolume === 'number') state.musicVolume = p.musicVolume;
-      saveState();
+      saveUserProfile();
       updateBgmGain();
       document.documentElement.setAttribute('data-theme', state.theme === 'day' ? '' : state.theme);
       renderAll();
@@ -1439,8 +1730,10 @@
           navigator.getBattery().then(battery => {
             const update = () => {
               const pct = Math.round(battery.level * 100);
+              state.user.battery = pct;
               document.getElementById('battery-level').textContent = pct + '%';
               document.getElementById('battery-icon').textContent = battery.charging ? '⚡' : (pct <= 25 ? '🪫' : '🔋');
+              if (state.user.name) syncMyMemberCardToCloud();
               if (pct <= 20 && !battery.charging) {
                 showToast(`🪫 Low Battery (${pct}%)! Please charge your phone before the event!`, 'danger');
               }
@@ -1469,7 +1762,7 @@
       const msg = '📣 NUDGE FROM BRIDE/ADMIN: Everyone please check your schedule & update your status now!';
       sendChatMessage(msg);
       addLog('Admin sent a manual group nudge.');
-      showToast('Group nudge sent to chat!', 'success');
+      showToast('Group nudge sent to live chat!', 'success');
     }
 
     function openCalculatorModal() {
@@ -1486,7 +1779,6 @@
         display.textContent = calcExpr || '0';
       } else if (val === '=') {
         try {
-          // Safe basic arithmetic evaluation
           if (/^[0-9+\-*/.() ]+$/.test(calcExpr)) {
             const res = Function('"use strict";return (' + calcExpr + ')')();
             calcExpr = String(Number(res.toFixed(4)));
@@ -1513,7 +1805,7 @@
       const title = document.getElementById('reuse-event-title').value.trim();
       if (id) state.eventId = id;
       if (title) state.eventTitle = title;
-      saveState();
+      saveUserProfile();
       closeModal('reuse-modal');
       renderHeader();
       showToast(`Event updated to "${state.eventTitle}"!`, 'success');
@@ -1601,7 +1893,6 @@
       document.getElementById('quest-progress-text').textContent = `${pct}% Complete`;
       document.getElementById('quest-progress-bar').style.width = `${pct}%`;
 
-      // RBAC: Only Bride, Groom, or Superadmin can add to shared checklist
       const canEditShared = ['Superadmin', 'Bride', 'Groom'].includes(state.user.role);
       document.getElementById('bride-add-checklist-box').classList.toggle('hidden', !canEditShared);
     }
@@ -1609,14 +1900,27 @@
     function renderTeam() {
       const filtered = state.teamMembers.filter(m => currentTeamFilter === 'all' || m.team === currentTeamFilter);
       document.getElementById('active-count-badge').textContent = `${filtered.length} Active`;
-      document.getElementById('team-member-list').innerHTML = filtered.map(m => `
+
+      const container = document.getElementById('team-member-list');
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="soft-box p-4 text-center text-xs text-muted space-y-1">
+            <div class="text-lg">👥</div>
+            <div class="font-bold">No family members checked in yet</div>
+            <div>As soon as you or a family member enters their name &amp; taps a check-in button, their real status &amp; battery will appear live here!</div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(m => `
         <div class="soft-box p-2.5 flex items-center justify-between gap-2 text-xs">
           <div class="min-w-0">
             <div class="font-bold truncate">${m.name} <span class="font-normal text-muted">• ${m.role}</span></div>
             <div class="text-[11px] font-semibold text-emerald-700">${m.status}</div>
           </div>
           <div class="text-right shrink-0 text-[11px]">
-            <div class="${m.battery <= 35 ? 'text-rose-600 font-bold' : 'text-muted'}">🔋 ${m.battery}%</div>
+            <div class="${(m.battery !== null && m.battery <= 35) ? 'text-rose-600 font-bold' : 'text-muted'}">🔋 ${m.battery !== null && m.battery !== undefined ? m.battery + '%' : 'N/A'}</div>
             <div class="text-muted">${m.snoozes > 0 ? `😴 ${m.snoozes} snooze` : m.lastSeen}</div>
           </div>
         </div>
@@ -1624,11 +1928,25 @@
     }
 
     function renderChat() {
-      document.getElementById('chat-messages').innerHTML = state.messages.map(m => `
+      const allMsgs = [...state.messages, ...state.queuedMessages];
+      const container = document.getElementById('chat-messages');
+
+      if (allMsgs.length === 0) {
+        container.innerHTML = `
+          <div class="soft-box p-4 text-center text-xs text-muted space-y-1">
+            <div class="text-lg">💬</div>
+            <div class="font-bold">No messages yet</div>
+            <div>Send the first real message to Ian &amp; Trixanne's Wedding group!</div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = allMsgs.map(m => `
         <div class="soft-box p-2.5 space-y-1 text-xs">
           <div class="flex items-center justify-between gap-2">
             <span class="font-bold">${m.sender}</span>
-            <span class="text-[10px] text-muted">${m.time} • ${m.synced === false ? '<span class="text-amber-600 font-bold">⏳ Queued</span>' : '<span class="text-emerald-600 font-bold">✓ Synced</span>'}</span>
+            <span class="text-[10px] text-muted">${m.time} • ${m.synced === false ? '<span class="text-amber-600 font-bold">⏳ Queued</span>' : '<span class="text-emerald-600 font-bold">✓ Live</span>'}</span>
           </div>
           <div class="leading-relaxed break-words">${m.text}</div>
           <div class="flex justify-end">
@@ -1650,7 +1968,12 @@
     }
 
     function renderAdminLogs() {
-      document.getElementById('admin-logs-list').innerHTML = state.logs.map(l => `
+      const container = document.getElementById('admin-logs-list');
+      if (state.logs.length === 0) {
+        container.innerHTML = '<div class="text-muted text-center py-2">No live activity logs yet.</div>';
+        return;
+      }
+      container.innerHTML = state.logs.map(l => `
         <div class="border-b pb-1" style="border-color: var(--border-soft);">
           <span class="font-mono text-muted">[${l.time}]</span> ${l.text}
         </div>
@@ -1669,42 +1992,82 @@
       renderAdminLogs();
     }
 
-    // =========================================================================
-    // INITIALIZATION
-    // =========================================================================
     function hideSplashScreen() {
       const splash = document.getElementById('splash-screen');
       if (splash) splash.classList.add('splash-hidden');
-      // Start gentle wedding background music on splash tap
       startBackgroundMusic();
     }
 
+    Object.assign(window, {
+      hideSplashScreen,
+      toggleMusicMute,
+      openBatteryInfo,
+      toggleCeremonySilentMode,
+      triggerAlarmOverlay,
+      quickCheckIn,
+      openSelfieCheckInModal,
+      selectDay,
+      addSharedTask,
+      addPersonalTask,
+      filterTeam,
+      shareGpsInChat,
+      insertMention,
+      sendChatMessage,
+      openOnboardingModal,
+      setMusicVolume,
+      toggleAlarmDisplayMode,
+      setTheme,
+      savePreset,
+      loadPreset,
+      openCalculatorModal,
+      sendManualNudge,
+      simulateLowBattery,
+      toggleSimulateOffline,
+      openReuseModal,
+      switchTab,
+      handleAlarmSnooze,
+      handleAlarmDismiss,
+      quickFillName,
+      saveOnboarding,
+      closeModal,
+      captureGPS,
+      previewSelfie,
+      submitSelfieCheckIn,
+      calcInput,
+      saveReuseConfig,
+      toggleItemAlarm,
+      toggleChecklist,
+      likeMessage
+    });
+
     (function init() {
+      loadLocalState();
       document.documentElement.setAttribute('data-theme', state.theme === 'day' ? '' : state.theme);
       switchTab('schedule');
       renderAll();
       updateCountdown();
       setInterval(updateCountdown, 1000);
       initBatteryMonitor();
+      initCloudDatabase();
 
-      // Unlock & start background wedding music on the first tap anywhere in the app
       const unlockAudioOnce = () => {
         startBackgroundMusic();
         document.removeEventListener('pointerdown', unlockAudioOnce);
       };
       document.addEventListener('pointerdown', unlockAudioOnce);
 
-      // Listen for real phone online/offline transitions
       window.addEventListener('online', () => {
         updateNetworkStatusUI();
-        if (isAppOnline()) syncQueuedMessages();
+        if (isAppOnline()) {
+          syncQueuedMessages();
+          syncMyMemberCardToCloud();
+        }
       });
       window.addEventListener('offline', () => {
         updateNetworkStatusUI();
         showToast('📴 Signal lost — Local Alarms & Checklists still active!', 'warn');
       });
 
-      // Auto-hide the Wedding Splash Screen after 1.8 seconds
       setTimeout(() => {
         const splash = document.getElementById('splash-screen');
         if (splash) splash.classList.add('splash-hidden');
