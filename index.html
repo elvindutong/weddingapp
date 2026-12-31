@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1a2b4c" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Ian &amp; Trixanne Wedding • Van No. 1</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & THEMES (Daytime Wedding, Dark Mode, Romantic Rose, Sage)
+       ========================================================================== */
+    :root {
+      --bg-page: #fdfaf5;
+      --bg-card: #ffffff;
+      --bg-soft: #f5efe4;
+      --text-main: #1a2b4c;
+      --text-muted: #5a6578;
+      --accent-primary: #1a2b4c;
+      --accent-secondary: #b84a62;
+      --accent-gold: #c99a3b;
+      --accent-green: #2f6838;
+      --border-soft: #e8decb;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #0f172a;
+      --bg-card: #1e293b;
+      --bg-soft: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-primary: #38bdf8;
+      --accent-secondary: #f472b6;
+      --accent-gold: #fbbf24;
+      --accent-green: #4ade80;
+      --border-soft: #334155;
+    }
+
+    [data-theme="rose"] {
+      --bg-page: #fff5f7;
+      --bg-card: #ffffff;
+      --bg-soft: #ffe4e9;
+      --text-main: #5c1a2e;
+      --text-muted: #8a4b5d;
+      --accent-primary: #b84a62;
+      --accent-secondary: #8f2d47;
+      --accent-gold: #d49b38;
+      --accent-green: #2f6838;
+      --border-soft: #f8cfd8;
+    }
+
+    [data-theme="sage"] {
+      --bg-page: #f3f7f4;
+      --bg-card: #ffffff;
+      --bg-soft: #e1ece4;
+      --text-main: #1e3b25;
+      --text-muted: #4c6b53;
+      --accent-primary: #2f6838;
+      --accent-secondary: #b84a62;
+      --accent-gold: #c99a3b;
+      --accent-green: #1e4d26;
+      --border-soft: #cbe0d0;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #111827;
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    /* Mobile App Shell: Looks like a native Android app on desktop & full-screen on phone */
+    #app-shell {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.45);
+      overflow-x: hidden;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+    }
+
+    .soft-box {
+      background-color: var(--bg-soft);
+      border-radius: 14px;
+    }
+
+    .text-muted {
+      color: var(--text-muted);
+    }
+
+    .font-serif-wedding {
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    /* Smooth animations */
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.9; }
+      50% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(0.95); opacity: 0.9; }
+    }
+    .animate-alarm-ring {
+      animation: pulseRing 1.4s infinite ease-in-out;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tab-panel {
+      animation: fadeSlideUp 0.2s ease-out;
+    }
+
+    /* Splash Screen Smooth Fade-Out */
+    #splash-screen {
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+    #splash-screen.splash-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Custom scrollbar hiding for horizontal chips */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- =====================================================================
+         WEDDING SPLASH SCREEN (Shows on App Launch)
+         ===================================================================== -->
+    <div id="splash-screen" onclick="hideSplashScreen()" class="fixed inset-0 z-[60] flex flex-col items-center justify-center p-6 text-white text-center cursor-pointer" style="background: linear-gradient(155deg, #1a2b4c 0%, #283d6b 55%, #8f2d47 100%);">
+      <div class="w-28 h-28 rounded-3xl flex items-center justify-center mb-5 shadow-2xl border-2 border-amber-300/70 animate-alarm-ring" style="background: rgba(255,255,255,0.12); backdrop-filter: blur(8px);">
+        <svg viewBox="0 0 120 120" class="w-20 h-20">
+          <circle cx="46" cy="60" r="24" fill="none" stroke="#fde68a" stroke-width="6" />
+          <circle cx="74" cy="60" r="24" fill="none" stroke="#f5c558" stroke-width="6" />
+          <polygon points="74,26 82,36 74,46 66,36" fill="#ffffff" />
+        </svg>
+      </div>
+      <div class="text-[11px] uppercase tracking-[0.25em] text-amber-200 font-bold mb-1">
+        Wedding Weekend Companion
+      </div>
+      <h1 class="font-serif-wedding text-3xl font-bold tracking-wide text-white">
+        Ian &amp; Trixanne
+      </h1>
+      <div class="w-24 h-0.5 bg-amber-300/80 rounded-full my-3"></div>
+      <p class="text-sm font-semibold text-amber-100 tracking-wider">
+        JANUARY 8–10, 2027
+      </p>
+      <div class="mt-4 px-4 py-1.5 rounded-full text-xs font-bold bg-white/15 border border-white/25">
+        🚐 Van No. 1 • Immediate Family Itinerary
+      </div>
+      <div class="mt-10 text-[11px] text-white/60">
+        Loading your schedule... (tap to enter)
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         TOP HEADER (Wedding Title, Ceremony Silent Mode, Battery, Points)
+         ===================================================================== -->
+    <header class="sticky top-0 z-30 px-4 pt-3 pb-3 border-b" style="background-color: var(--bg-card); border-color: var(--border-soft);">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold shadow-sm shrink-0" style="background: linear-gradient(135deg, #1a2b4c, #b84a62);">
+            💍
+          </div>
+          <div class="min-w-0">
+            <h1 id="header-event-title" class="font-serif-wedding font-bold text-base leading-tight truncate">
+              Ian &amp; Trixanne
+            </h1>
+            <p class="text-xs text-muted truncate">
+              <span id="header-user-badge">Guest</span> • <span id="header-points" class="font-semibold text-amber-600">0 pts</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <!-- Background Music Quick Mute/Unmute -->
+          <button onclick="toggleMusicMute()" id="header-music-btn" class="px-2 py-1 rounded-full text-xs font-semibold flex items-center gap-1 soft-box" title="Mute / Unmute Wedding Music">
+            <span id="header-music-icon">🎵</span>
+          </button>
+
+          <!-- Battery Pill -->
+          <button onclick="openBatteryInfo()" id="battery-pill" class="px-2 py-1 rounded-full text-xs font-semibold flex items-center gap-1 soft-box" title="Phone Battery Status">
+            <span id="battery-icon">🔋</span>
+            <span id="battery-level">--%</span>
+          </button>
+
+          <!-- Ceremony Silent Mode Quick Toggle -->
+          <button onclick="toggleCeremonySilentMode()" id="silent-mode-btn" class="px-2.5 py-1 rounded-full text-xs font-bold flex items-center gap-1 transition-all border" title="Ceremony Silent Mode">
+            <span id="silent-mode-icon">🔔</span>
+            <span id="silent-mode-label">Sound</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Standalone Offline / Online Status Bar -->
+      <div id="network-status-bar" class="mt-2 px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center justify-between transition-all bg-emerald-100 text-emerald-900">
+        <span id="network-status-text">🟢 Standalone Ready • Alarms &amp; Checklists work 100% offline</span>
+        <span id="network-chat-badge" class="px-2 py-0.5 rounded-full bg-white/70 text-[10px]">Chat Online</span>
+      </div>
+
+      <!-- Ceremony Silent Mode Active Banner -->
+      <div id="silent-banner" class="hidden mt-2 px-3 py-1.5 rounded-xl bg-rose-100 text-rose-900 text-xs font-semibold flex items-center justify-between">
+        <span>🤫 Ceremony Silent Mode ON — Alarms will show quietly</span>
+        <button onclick="toggleCeremonySilentMode()" class="underline font-bold ml-2">Off</button>
+      </div>
+    </header>
+
+    <!-- =====================================================================
+         MAIN SCROLLABLE CONTENT AREA
+         ===================================================================== -->
+    <main class="flex-1 overflow-y-auto px-4 pt-4 pb-24 space-y-4">
+
+      <!-- ===================================================================
+           TAB 1: SCHEDULE & CHECK-IN (Default Home)
+           =================================================================== -->
+      <section id="tab-schedule" class="tab-panel space-y-4">
+        <!-- Countdown Hero Card -->
+        <div class="rounded-2xl p-4 text-white shadow-md relative overflow-hidden" style="background: linear-gradient(135deg, #1a2b4c 0%, #2c4373 60%, #b84a62 100%);">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/20 backdrop-blur-sm mb-1.5">
+                🚐 VAN NO. 1 • JAN 8–10, 2027
+              </span>
+              <h2 id="next-event-name" class="text-lg font-bold leading-snug">Van Pickup &amp; Departure</h2>
+              <p id="next-event-meta" class="text-xs text-white/85 mt-0.5">Jan 8 • 11:00 AM • Bagong Silang Phase 1</p>
+            </div>
+            <button onclick="triggerAlarmOverlay('Van Pickup & Departure', '11:00 AM • Bagong Silang Phase 1, Dutong Compound', true)" class="px-2.5 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-bold backdrop-blur-sm shrink-0">
+              ⏰ Test Alarm
+            </button>
+          </div>
+          <div id="countdown-display" class="mt-3 grid grid-cols-4 gap-2 text-center">
+            <div class="bg-black/25 rounded-xl py-1.5"><div id="cd-days" class="text-lg font-extrabold">00</div><div class="text-[10px] uppercase opacity-80">Days</div></div>
+            <div class="bg-black/25 rounded-xl py-1.5"><div id="cd-hours" class="text-lg font-extrabold">00</div><div class="text-[10px] uppercase opacity-80">Hrs</div></div>
+            <div class="bg-black/25 rounded-xl py-1.5"><div id="cd-mins" class="text-lg font-extrabold">00</div><div class="text-[10px] uppercase opacity-80">Min</div></div>
+            <div class="bg-black/25 rounded-xl py-1.5"><div id="cd-secs" class="text-lg font-extrabold">00</div><div class="text-[10px] uppercase opacity-80">Sec</div></div>
+          </div>
+        </div>
+
+        <!-- Quick Status Check-In + Selfie/GPS -->
+        <div class="card p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold flex items-center gap-1.5">📍 Quick Status Check-In</h3>
+            <span id="my-current-status" class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Not checked in</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="quickCheckIn('Ready &amp; Dressed ✅', 15)" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-emerald-600 text-white active:scale-95 transition">✅ I'm Ready (+15)</button>
+            <button onclick="quickCheckIn('On My Way 🚐', 10)" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-blue-600 text-white active:scale-95 transition">🚐 On My Way (+10)</button>
+            <button onclick="quickCheckIn('Arrived at Venue 📍', 20)" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-amber-600 text-white active:scale-95 transition">📍 Arrived (+20)</button>
+            <button onclick="openSelfieCheckInModal()" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-rose-600 text-white active:scale-95 transition">🤳 Selfie + GPS (+25)</button>
+          </div>
+        </div>
+
+        <!-- Van No. 1 Info Card -->
+        <div class="card p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold flex items-center gap-1.5">🚐 Van No. 1 Details</h3>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full soft-box">15 Passengers</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="soft-box p-2.5">
+              <div class="text-muted text-[11px]">Driver</div>
+              <div class="font-bold">Benedict Ciego</div>
+            </div>
+            <div class="soft-box p-2.5">
+              <div class="text-muted text-[11px]">Vehicle &amp; Plate</div>
+              <div class="font-bold">White Hi-Ace • NDL 3228</div>
+            </div>
+          </div>
+          <div class="soft-box p-2.5 text-xs flex items-center justify-between gap-2">
+            <div>
+              <div class="text-muted text-[11px]">Pickup Location (Jan 8 • 11:00 AM)</div>
+              <div class="font-bold">Bagong Silang Phase 1, Dutong Compound</div>
+            </div>
+            <a href="https://www.google.com/maps/search/?api=1&query=Bagong+Silang+Phase+1+Dutong+Compound" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg bg-blue-600 text-white font-bold text-[11px] shrink-0">
+              Map ↗
+            </a>
+          </div>
+        </div>
+
+        <!-- Day Selector Tabs -->
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="selectDay('jan8')" id="day-btn-jan8" class="py-2.5 px-2 rounded-xl text-xs font-bold border-2 transition text-center">
+            <div>JAN 8</div>
+            <div class="text-[10px] opacity-80">Fri • Travel</div>
+          </button>
+          <button onclick="selectDay('jan9')" id="day-btn-jan9" class="py-2.5 px-2 rounded-xl text-xs font-bold border-2 transition text-center">
+            <div>JAN 9 💍</div>
+            <div class="text-[10px] opacity-80">Sat • Wedding</div>
+          </button>
+          <button onclick="selectDay('jan10')" id="day-btn-jan10" class="py-2.5 px-2 rounded-xl text-xs font-bold border-2 transition text-center">
+            <div>JAN 10</div>
+            <div class="text-[10px] opacity-80">Sun • Checkout</div>
+          </button>
+        </div>
+
+        <!-- Itinerary List Container -->
+        <div id="itinerary-list" class="space-y-2.5"></div>
+
+        <!-- Important Reminders Accordion -->
+        <div class="card p-3.5 space-y-2.5">
+          <h3 class="text-sm font-bold flex items-center gap-1.5">📣 Important Reminders</h3>
+          <div class="space-y-2 text-xs">
+            <div class="soft-box p-2.5"><strong>1. Covered Expenses:</strong> Van rental and room accommodation at Luxur only.</div>
+            <div class="soft-box p-2.5"><strong>2. Food &amp; Personal (KKB):</strong> Jan 8 meals on travel/arrival &amp; Jan 10 meals pauwi are personal expenses.</div>
+            <div class="soft-box p-2.5"><strong>3. No Extra Companions:</strong> Only the 15 listed Van No. 1 passengers are allowed.</div>
+            <div class="soft-box p-2.5"><strong>4. Please Be On Time:</strong> Jan 8 (11:00 AM pickup), Jan 9 (6:00 AM wake-up/HMUA), Jan 10 (10:00 AM check-out).</div>
+            <div class="soft-box p-2.5"><strong>5. Personal Belongings:</strong> Bring towel/swimwear for Luxur pool. Double-check belongings on Jan 10.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           TAB 2: CHECKLISTS (Shared Wedding + Personal Prep)
+           =================================================================== -->
+      <section id="tab-checklists" class="tab-panel hidden space-y-4">
+        <!-- Quest Points Progress -->
+        <div class="card p-3.5">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-sm font-bold">🏆 Wedding Readiness Quest</span>
+            <span id="quest-progress-text" class="text-xs font-bold text-amber-600">0% Complete</span>
+          </div>
+          <div class="w-full h-3 rounded-full soft-box overflow-hidden">
+            <div id="quest-progress-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: linear-gradient(90deg, #c99a3b, #b84a62);"></div>
+          </div>
+          <p class="text-[11px] text-muted mt-1.5">Check off tasks &amp; arrive on time to earn points!</p>
+        </div>
+
+        <!-- Bride / Group Shared Checklist -->
+        <div class="card p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold">💍 Wedding Group Checklist</h3>
+            <span class="text-[11px] text-muted">Live Updates</span>
+          </div>
+          <div id="shared-checklist-items" class="space-y-2"></div>
+
+          <!-- Only Bride, Groom, or Superadmin can add shared items -->
+          <div id="bride-add-checklist-box" class="flex gap-2 pt-1">
+            <input id="new-shared-task" type="text" placeholder="Bride/Admin: Add group task..." class="flex-1 px-3 py-2 rounded-xl text-xs border outline-none" style="background: var(--bg-soft); border-color: var(--border-soft);" />
+            <button onclick="addSharedTask()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white" style="background-color: var(--accent-secondary);">Add</button>
+          </div>
+        </div>
+
+        <!-- Individual Personal Checklist -->
+        <div class="card p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold">🎒 My Personal Prep List</h3>
+            <span class="text-[11px] text-muted">Saved on phone</span>
+          </div>
+          <div id="personal-checklist-items" class="space-y-2"></div>
+          <div class="flex gap-2 pt-1">
+            <input id="new-personal-task" type="text" placeholder="Add personal item (e.g. Gown, ID)..." class="flex-1 px-3 py-2 rounded-xl text-xs border outline-none" style="background: var(--bg-soft); border-color: var(--border-soft);" />
+            <button onclick="addPersonalTask()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white" style="background-color: var(--accent-primary);">Add</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           TAB 3: TEAM MONITOR & TIMESTAMPED CHAT
+           =================================================================== -->
+      <section id="tab-team" class="tab-panel hidden space-y-4">
+        <!-- Team Monitoring Dashboard (Bride/Groom/Admin/All) -->
+        <div class="card p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold">👀 Live Family &amp; Van Monitor</h3>
+            <span id="active-count-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Active</span>
+          </div>
+
+          <!-- Team Filter Pills -->
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            <button onclick="filterTeam('all')" id="filter-all" class="px-3 py-1 rounded-full text-xs font-bold shrink-0 bg-slate-800 text-white">All</button>
+            <button onclick="filterTeam('bride')" id="filter-bride" class="px-3 py-1 rounded-full text-xs font-bold shrink-0 soft-box">Bride's Team</button>
+            <button onclick="filterTeam('groom')" id="filter-groom" class="px-3 py-1 rounded-full text-xs font-bold shrink-0 soft-box">Groom's Team</button>
+            <button onclick="filterTeam('van1')" id="filter-van1" class="px-3 py-1 rounded-full text-xs font-bold shrink-0 soft-box">Van No. 1</button>
+          </div>
+
+          <div id="team-member-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- Timestamped Group Chat -->
+        <div class="card p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold">💬 Wedding Group Chat</h3>
+            <a href="https://drive.google.com/drive/folders/1i7FTMN30KrQZUNFmez78Ig7ST2z5KiV8?usp=sharing" target="_blank" rel="noopener" class="text-[11px] font-bold text-blue-600 underline">
+              📸 Drive Album ↗
+            </a>
+          </div>
+
+          <!-- Offline Queue Notice (Shows automatically when signal is weak/offline) -->
+          <div id="chat-offline-notice" class="hidden px-3 py-2 rounded-xl bg-amber-100 text-amber-900 text-[11px] font-semibold">
+            📴 Offline Queue Active: Your messages are saved locally and will auto-sync as soon as signal returns!
+          </div>
+
+          <div id="chat-messages" class="space-y-2.5 max-h-64 overflow-y-auto pr-1"></div>
+
+          <!-- Quick Chat Actions -->
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+            <button onclick="shareGpsInChat()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold soft-box shrink-0">📍 Share GPS</button>
+            <button onclick="openSelfieCheckInModal()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold soft-box shrink-0">📸 Photo to Drive</button>
+            <button onclick="insertMention('@Everyone ')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold soft-box shrink-0">@Everyone</button>
+            <button onclick="insertMention('@Benedict ')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold soft-box shrink-0">@Driver</button>
+          </div>
+
+          <div class="flex gap-2">
+            <input id="chat-input" type="text" placeholder="Message family with timestamp..." class="flex-1 px-3 py-2 rounded-xl text-xs border outline-none" style="background: var(--bg-soft); border-color: var(--border-soft);" onkeypress="if(event.key==='Enter') sendChatMessage()" />
+            <button onclick="sendChatMessage()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white" style="background-color: var(--accent-primary);">Send</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================
+           TAB 4: TOOLS, SETTINGS & SUPERADMIN PANEL
+           =================================================================== -->
+      <section id="tab-tools" class="tab-panel hidden space-y-4">
+        <!-- Profile & Role Card -->
+        <div class="card p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs text-muted">Logged in as</div>
+            <div id="settings-profile-name" class="font-bold text-sm">--</div>
+            <div id="settings-profile-role" class="text-xs text-rose-600 font-semibold">--</div>
+          </div>
+          <button onclick="openOnboardingModal()" class="px-3 py-1.5 rounded-xl text-xs font-bold soft-box">Change Role</button>
+        </div>
+
+        <!-- Alarm Mode & Presets -->
+        <div class="card p-3.5 space-y-3">
+          <h3 class="text-sm font-bold">⏰ Alarm &amp; Theme Settings</h3>
+
+          <!-- Background Wedding Music Settings (100% Offline Synth) -->
+          <div class="soft-box p-3 space-y-2.5 text-xs">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="font-bold">🎵 Wedding Background Music</div>
+                <div class="text-muted text-[11px]">Plays offline • Auto-mutes in Silent Mode</div>
+              </div>
+              <button onclick="toggleMusicMute()" id="settings-music-mute-btn" class="px-3 py-1.5 rounded-lg text-xs font-bold text-white" style="background-color: var(--accent-secondary);">
+                Mute
+              </button>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <span class="text-sm">🔈</span>
+              <input id="music-volume-slider" type="range" min="0" max="100" value="35" oninput="setMusicVolume(this.value)" class="flex-1 accent-rose-600 cursor-pointer" />
+              <span id="music-volume-label" class="font-mono font-bold w-9 text-right">35%</span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-xs soft-box p-2.5">
+            <div>
+              <div class="font-bold">Alarm Display Mode</div>
+              <div class="text-muted text-[11px]">Full-Screen Countdown vs Quiet Banner</div>
+            </div>
+            <button onclick="toggleAlarmDisplayMode()" id="alarm-mode-toggle" class="px-3 py-1.5 rounded-lg text-xs font-bold text-white" style="background-color: var(--accent-primary);">
+              Full-Screen
+            </button>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-xs font-bold">App Theme</div>
+            <div class="grid grid-cols-4 gap-1.5 text-xs">
+              <button onclick="setTheme('day')" class="py-2 rounded-xl font-bold border bg-[#fdfaf5] text-[#1a2b4c]">☀️ Day</button>
+              <button onclick="setTheme('dark')" class="py-2 rounded-xl font-bold border bg-slate-900 text-white">🌙 Dark</button>
+              <button onclick="setTheme('rose')" class="py-2 rounded-xl font-bold border bg-rose-100 text-rose-900">🌹 Rose</button>
+              <button onclick="setTheme('sage')" class="py-2 rounded-xl font-bold border bg-emerald-100 text-emerald-900">🌿 Sage</button>
+            </div>
+          </div>
+
+          <!-- Up to 2 Saved Default Setting Presets -->
+          <div class="space-y-1.5 pt-1">
+            <div class="text-xs font-bold">Saved Setting Presets (Max 2)</div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="soft-box p-2 space-y-1.5">
+                <div class="font-bold">Preset 1</div>
+                <div class="flex gap-1">
+                  <button onclick="savePreset(1)" class="flex-1 py-1 rounded-lg bg-slate-700 text-white font-bold text-[11px]">Save</button>
+                  <button onclick="loadPreset(1)" class="flex-1 py-1 rounded-lg bg-emerald-600 text-white font-bold text-[11px]">Load</button>
+                </div>
+              </div>
+              <div class="soft-box p-2 space-y-1.5">
+                <div class="font-bold">Preset 2</div>
+                <div class="flex gap-1">
+                  <button onclick="savePreset(2)" class="flex-1 py-1 rounded-lg bg-slate-700 text-white font-bold text-[11px]">Save</button>
+                  <button onclick="loadPreset(2)" class="flex-1 py-1 rounded-lg bg-emerald-600 text-white font-bold text-[11px]">Load</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick External App Shortcuts -->
+        <div class="card p-3.5 space-y-2.5">
+          <h3 class="text-sm font-bold">🚀 Quick Shortcuts</h3>
+          <div class="grid grid-cols-4 gap-2 text-center text-[11px] font-bold">
+            <a href="https://m.facebook.com" target="_blank" rel="noopener" class="soft-box p-2.5 flex flex-col items-center gap-1"><span>📘</span><span>Facebook</span></a>
+            <a href="https://m.me" target="_blank" rel="noopener" class="soft-box p-2.5 flex flex-col items-center gap-1"><span>💬</span><span>Messenger</span></a>
+            <a href="https://drive.google.com/drive/folders/1i7FTMN30KrQZUNFmez78Ig7ST2z5KiV8?usp=sharing" target="_blank" rel="noopener" class="soft-box p-2.5 flex flex-col items-center gap-1"><span>📁</span><span>Drive</span></a>
+            <button onclick="openCalculatorModal()" class="soft-box p-2.5 flex flex-col items-center gap-1"><span>🧮</span><span>Calc</span></button>
+            <a href="https://www.instagram.com" target="_blank" rel="noopener" class="soft-box p-2.5 flex flex-col items-center gap-1"><span>📷</span><span>Instagram</span></a>
+            <a href="https://www.tiktok.com" target="_blank" rel="noopener" class="soft-box p-2.5 flex flex-col items-center gap-1"><span>🎵</span><span>TikTok</span></a>
+            <button onclick="openSelfieCheckInModal()" class="soft-box p-2.5 flex flex-col items-center gap-1"><span>🤳</span><span>Camera</span></button>
+            <a href="sms:" class="soft-box p-2.5 flex flex-col items-center gap-1"><span>✉️</span><span>SMS</span></a>
+          </div>
+        </div>
+
+        <!-- Superadmin / Bride / Groom Control Panel -->
+        <div id="admin-panel" class="card p-3.5 space-y-3 border-2 border-amber-400/60">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold">🛡️ Admin &amp; Test Controls</h3>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">RBAC</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <button onclick="triggerAlarmOverlay('6:00 AM Wake-Up & HMUA', 'Jan 9 • Wedding Day Call Time!', true)" class="py-2 px-2 rounded-xl bg-rose-600 text-white font-bold">🚨 Test Full Alarm</button>
+            <button onclick="sendManualNudge()" class="py-2 px-2 rounded-xl bg-indigo-600 text-white font-bold">📣 Nudge Group</button>
+            <button onclick="simulateLowBattery()" class="py-2 px-2 rounded-xl bg-amber-600 text-white font-bold">🪫 Test Battery Alert</button>
+            <button onclick="toggleSimulateOffline()" id="btn-sim-offline" class="py-2 px-2 rounded-xl bg-emerald-700 text-white font-bold">📴 Test Offline Mode</button>
+            <button onclick="openReuseModal()" class="col-span-2 py-2 px-2 rounded-xl bg-slate-700 text-white font-bold">♻️ Reuse Event ID</button>
+          </div>
+
+          <!-- Activity & Snooze Logs -->
+          <div class="space-y-1.5">
+            <div class="text-xs font-bold">📜 Live User &amp; Snooze Logs</div>
+            <div id="admin-logs-list" class="soft-box p-2.5 max-h-40 overflow-y-auto space-y-1.5 text-[11px]"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- =====================================================================
+         BOTTOM NAVIGATION BAR (Kid-Friendly Large Touch Targets)
+         ===================================================================== -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] z-30 border-t px-2 py-1.5 grid grid-cols-4 gap-1" style="background-color: var(--bg-card); border-color: var(--border-soft);">
+      <button onclick="switchTab('schedule')" id="nav-schedule" class="flex flex-col items-center py-1.5 rounded-xl font-bold text-[11px] transition">
+        <span class="text-lg">📅</span>
+        <span>Schedule</span>
+      </button>
+      <button onclick="switchTab('checklists')" id="nav-checklists" class="flex flex-col items-center py-1.5 rounded-xl font-bold text-[11px] transition">
+        <span class="text-lg">✅</span>
+        <span>Checklist</span>
+      </button>
+      <button onclick="switchTab('team')" id="nav-team" class="flex flex-col items-center py-1.5 rounded-xl font-bold text-[11px] transition">
+        <span class="text-lg">💬</span>
+        <span>Team/Chat</span>
+      </button>
+      <button onclick="switchTab('tools')" id="nav-tools" class="flex flex-col items-center py-1.5 rounded-xl font-bold text-[11px] transition">
+        <span class="text-lg">⚙️</span>
+        <span>Tools</span>
+      </button>
+    </nav>
+
+    <!-- =====================================================================
+         TOAST NOTIFICATION BANNER (Replaces alert())
+         ===================================================================== -->
+    <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 w-[90%] max-w-[400px] z-50 pointer-events-none space-y-2"></div>
+
+    <!-- =====================================================================
+         MODAL 1: FULL-SCREEN ALARM OVERLAY (With Snooze, Dismiss & Remarks)
+         ===================================================================== -->
+    <div id="alarm-overlay" class="hidden fixed inset-0 z-50 flex flex-col items-center justify-center p-6 text-white text-center" style="background: linear-gradient(160deg, #1a2b4c 0%, #8f2d47 100%);">
+      <div class="w-24 h-24 rounded-full bg-white/20 flex items-center justify-center text-5xl mb-4 animate-alarm-ring">
+        ⏰
+      </div>
+      <div id="alarm-silent-tag" class="hidden mb-2 px-3 py-1 rounded-full bg-white/20 text-xs font-bold">
+        🤫 CEREMONY SILENT MODE (Visual Only)
+      </div>
+      <h2 id="alarm-title" class="text-2xl font-extrabold font-serif-wedding mb-1">Event Reminder</h2>
+      <p id="alarm-subtitle" class="text-sm text-white/85 mb-4">Time to get ready!</p>
+
+      <div id="alarm-live-clock" class="text-4xl font-mono font-extrabold tracking-wider mb-5">00:00</div>
+
+      <input id="alarm-remark-input" type="text" placeholder="Optional remark for Bride/Groom (e.g. Almost ready!)" class="w-full max-w-xs px-4 py-2.5 rounded-xl text-sm text-slate-900 bg-white mb-4 outline-none" />
+
+      <div class="w-full max-w-xs grid grid-cols-2 gap-3">
+        <button onclick="handleAlarmSnooze(10)" class="py-3.5 rounded-2xl bg-amber-400 text-slate-900 font-extrabold text-sm shadow-lg active:scale-95">
+          😴 Snooze 10m
+        </button>
+        <button onclick="handleAlarmDismiss()" class="py-3.5 rounded-2xl bg-emerald-500 text-white font-extrabold text-sm shadow-lg active:scale-95">
+          ✅ I'm Up!
+        </button>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 2: ROLE ONBOARDING MODAL
+         ===================================================================== -->
+    <div id="onboarding-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="card w-full max-w-sm p-5 space-y-4">
+        <div class="text-center">
+          <div class="text-3xl mb-1">💍</div>
+          <h2 class="font-serif-wedding font-bold text-lg">Welcome to Ian &amp; Trixanne's Wedding!</h2>
+          <p class="text-xs text-muted">Select your name &amp; role so everyone knows you're on time.</p>
+        </div>
+
+        <div class="space-y-2">
+          <label class="text-xs font-bold">Your Name</label>
+          <input id="onboard-name" type="text" placeholder="Type your name..." class="w-full px-3 py-2.5 rounded-xl text-sm border outline-none" style="background: var(--bg-soft); border-color: var(--border-soft);" />
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <button onclick="quickFillName('Trixanne', 'Bride')" class="px-2 py-1 rounded-lg text-[11px] font-bold soft-box">Trixanne</button>
+            <button onclick="quickFillName('Ian', 'Groom')" class="px-2 py-1 rounded-lg text-[11px] font-bold soft-box">Ian</button>
+            <button onclick="quickFillName('Ken Zeimon', 'Van No. 1 Companion')" class="px-2 py-1 rounded-lg text-[11px] font-bold soft-box">Ken Zeimon</button>
+            <button onclick="quickFillName('Criz', 'Van No. 1 Companion')" class="px-2 py-1 rounded-lg text-[11px] font-bold soft-box">Criz</button>
+            <button onclick="quickFillName('Drake', 'Van No. 1 Companion')" class="px-2 py-1 rounded-lg text-[11px] font-bold soft-box">Drake</button>
+            <button onclick="quickFillName('Demi', 'Van No. 1 Companion')" class="px-2 py-1 rounded-lg text-[11px] font-bold soft-box">Demi</button>
+            <button onclick="quickFillName('Jaymark', 'Entourage')" class="px-2 py-1 rounded-lg text-[11px] font-bold soft-box">Jaymark</button>
+            <button onclick="quickFillName('Shiena', 'Entourage')" class="px-2 py-1 rounded-lg text-[11px] font-bold soft-box">Shiena</button>
+            <button onclick="quickFillName('Pamela', 'Entourage')" class="px-2 py-1 rounded-lg text-[11px] font-bold soft-box">Pamela</button>
+            <button onclick="quickFillName('Benedict Ciego', 'Driver')" class="px-2 py-1 rounded-lg text-[11px] font-bold soft-box">Benedict (Driver)</button>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label class="text-xs font-bold">Your Role</label>
+          <select id="onboard-role" class="w-full px-3 py-2.5 rounded-xl text-sm border outline-none" style="background: var(--bg-soft); border-color: var(--border-soft);">
+            <option value="Superadmin">Superadmin (All Controls)</option>
+            <option value="Bride">Bride (Trixanne)</option>
+            <option value="Groom">Groom (Ian)</option>
+            <option value="Bride's Family">Bride's Family</option>
+            <option value="Groom's Family">Groom's Family</option>
+            <option value="Entourage">Entourage</option>
+            <option value="Driver">Driver (Van No. 1)</option>
+            <option value="Van No. 1 Companion">Van No. 1 Companion</option>
+          </select>
+        </div>
+
+        <button onclick="saveOnboarding()" class="w-full py-3 rounded-xl text-sm font-bold text-white shadow-md" style="background: linear-gradient(135deg, #1a2b4c, #b84a62);">
+          Enter Wedding App ✨
+        </button>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 3: SELFIE ATTENDANCE + GPS + GOOGLE DRIVE UPLOAD
+         ===================================================================== -->
+    <div id="selfie-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="card w-full max-w-sm p-5 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-base">🤳 Selfie + GPS Check-In</h3>
+          <button onclick="closeModal('selfie-modal')" class="text-sm font-bold text-muted">✕</button>
+        </div>
+
+        <div class="soft-box p-3 text-xs space-y-1">
+          <div class="font-bold">📍 GPS Location:</div>
+          <div id="selfie-gps-status" class="text-muted">Tap below to capture your GPS coordinates...</div>
+          <button onclick="captureGPS()" class="mt-1 px-3 py-1.5 rounded-lg bg-blue-600 text-white font-bold text-[11px]">Get My GPS</button>
+        </div>
+
+        <div class="space-y-2">
+          <label class="block w-full py-3 px-4 rounded-xl border-2 border-dashed text-center text-xs font-bold cursor-pointer" style="border-color: var(--accent-secondary);">
+            📸 Tap to Take Selfie / Choose Photo
+            <input id="selfie-file-input" type="file" accept="image/*" capture="user" class="hidden" onchange="previewSelfie(event)" />
+          </label>
+          <img id="selfie-preview" class="hidden w-full h-40 object-cover rounded-xl border" alt="Selfie preview" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="submitSelfieCheckIn()" class="py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">✅ Save Check-In</button>
+          <a href="https://drive.google.com/drive/folders/1i7FTMN30KrQZUNFmez78Ig7ST2z5KiV8?usp=sharing" target="_blank" rel="noopener" class="py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold text-center">📁 Upload to Drive</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 4: IN-APP CALCULATOR (For KKB Food & Expenses)
+         ===================================================================== -->
+    <div id="calc-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="card w-full max-w-xs p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-sm">🧮 KKB Expense Calculator</h3>
+          <button onclick="closeModal('calc-modal')" class="text-sm font-bold text-muted">✕</button>
+        </div>
+        <div id="calc-display" class="w-full p-3 rounded-xl text-right font-mono text-2xl font-bold soft-box overflow-x-auto">0</div>
+        <div class="grid grid-cols-4 gap-2 text-sm font-bold">
+          <button onclick="calcInput('C')" class="py-3 rounded-xl bg-rose-100 text-rose-800">C</button>
+          <button onclick="calcInput('/')" class="py-3 rounded-xl soft-box">÷</button>
+          <button onclick="calcInput('*')" class="py-3 rounded-xl soft-box">×</button>
+          <button onclick="calcInput('DEL')" class="py-3 rounded-xl soft-box">⌫</button>
+          <button onclick="calcInput('7')" class="py-3 rounded-xl soft-box">7</button>
+          <button onclick="calcInput('8')" class="py-3 rounded-xl soft-box">8</button>
+          <button onclick="calcInput('9')" class="py-3 rounded-xl soft-box">9</button>
+          <button onclick="calcInput('-')" class="py-3 rounded-xl soft-box">−</button>
+          <button onclick="calcInput('4')" class="py-3 rounded-xl soft-box">4</button>
+          <button onclick="calcInput('5')" class="py-3 rounded-xl soft-box">5</button>
+          <button onclick="calcInput('6')" class="py-3 rounded-xl soft-box">6</button>
+          <button onclick="calcInput('+')" class="py-3 rounded-xl soft-box">+</button>
+          <button onclick="calcInput('1')" class="py-3 rounded-xl soft-box">1</button>
+          <button onclick="calcInput('2')" class="py-3 rounded-xl soft-box">2</button>
+          <button onclick="calcInput('3')" class="py-3 rounded-xl soft-box">3</button>
+          <button onclick="calcInput('=')" class="row-span-2 py-3 rounded-xl text-white" style="background-color: var(--accent-primary);">=</button>
+          <button onclick="calcInput('0')" class="col-span-2 py-3 rounded-xl soft-box">0</button>
+          <button onclick="calcInput('.')" class="py-3 rounded-xl soft-box">.</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 5: REUSE EVENT CONFIG (Future Projects)
+         ===================================================================== -->
+    <div id="reuse-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="card w-full max-w-sm p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-sm">♻️ Reusable Event Settings</h3>
+          <button onclick="closeModal('reuse-modal')" class="text-sm font-bold text-muted">✕</button>
+        </div>
+        <p class="text-xs text-muted">Change the Event ID &amp; Title to reuse this app for future family trips or events.</p>
+        <input id="reuse-event-id" type="text" placeholder="Event ID (e.g. ian-trixanne-2027)" class="w-full px-3 py-2 rounded-xl text-xs border" style="background: var(--bg-soft); border-color: var(--border-soft);" />
+        <input id="reuse-event-title" type="text" placeholder="Event Title" class="w-full px-3 py-2 rounded-xl text-xs border" style="background: var(--bg-soft); border-color: var(--border-soft);" />
+        <button onclick="saveReuseConfig()" class="w-full py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600">Save Event Config</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       APPLICATION LOGIC (Offline-First, LocalStorage Persistence, Alarms, RBAC)
+       ========================================================================= -->
+  <script>
+    const STORAGE_KEY = 'wedding_app_v1_state';
+
+    // Complete Pre-loaded Itinerary for Ian & Trixanne Wedding (Jan 8–10, 2027)
+    const ITINERARY_DATA = {
+      jan8: [
+        { id: 'j8_1', time: '11:00 AM', title: 'Van Pickup & Departure', desc: 'Pickup: Bagong Silang Phase 1, Dutong Compound. White Hi-Ace (NDL 3228). Please be ready ahead of time!', silent: false, iso: '2027-01-08T11:00:00' },
+        { id: 'j8_2', time: '4:00 PM onwards', title: 'Luxur Accommodation Check-in', desc: 'Check-in at Luxur. Meals during travel or upon arrival are KKB (personal expense).', silent: false, iso: '2027-01-08T16:00:00' }
+      ],
+      jan9: [
+        { id: 'j9_1', time: '6:00 AM', title: 'Wake Up & HMUA Calltime', desc: 'Mother of the Bride & Female Entourage Calltime / Start ng HMUA.', silent: false, iso: '2027-01-09T06:00:00' },
+        { id: 'j9_2', time: '9:30 AM', title: 'Family Brunch', desc: "Brunch for Bride & Groom's Family.", silent: false, iso: '2027-01-09T09:30:00' },
+        { id: 'j9_3', time: '11:30 AM', title: 'Pictorial on Gown', desc: "Pictorial with Bride's Family and Female Entourage on Gown.", silent: false, iso: '2027-01-09T11:30:00' },
+        { id: 'j9_4', time: '1:00 PM', title: 'Going to the Church', desc: 'Proceed to the church venue on time.', silent: false, iso: '2027-01-09T13:00:00' },
+        { id: 'j9_5', time: '1:30 PM', title: 'Church Assembly / Preparation', desc: 'Wedding Coordinators will guide seating & Entourage lineup.', silent: true, iso: '2027-01-09T13:30:00' },
+        { id: 'j9_6', time: '2:00 PM', title: 'Start of Wedding Ceremony 💍', desc: 'Ceremony Silent Mode active! Alarms will display quietly.', silent: true, iso: '2027-01-09T14:00:00' },
+        { id: 'j9_7', time: '3:00 PM', title: 'Departure from Church', desc: 'Head to the reception venue.', silent: false, iso: '2027-01-09T15:00:00' },
+        { id: 'j9_8', time: '3:20 PM', title: 'Arrival at Reception Venue', desc: 'Settle in at the reception.', silent: false, iso: '2027-01-09T15:20:00' },
+        { id: 'j9_9', time: '3:30 PM', title: 'Guest Name Checking', desc: 'Registration and seat confirmation.', silent: false, iso: '2027-01-09T15:30:00' },
+        { id: 'j9_10', time: '4:00 PM', title: 'Cocktail Hour', desc: 'Light refreshments & mingling.', silent: false, iso: '2027-01-09T16:00:00' },
+        { id: 'j9_11', time: '5:00 PM', title: 'Start of Reception Program', desc: 'Dinner & wedding celebration program!', silent: false, iso: '2027-01-09T17:00:00' },
+        { id: 'j9_12', time: '8:00 PM', title: 'End of Program / Send-off', desc: 'Official send-off of Ian & Trixanne.', silent: false, iso: '2027-01-09T20:00:00' },
+        { id: 'j9_13', time: '8:00 PM – 12 MN', title: 'After-Party 🎉', desc: 'Celebrate the night away!', silent: false, iso: '2027-01-09T20:05:00' }
+      ],
+      jan10: [
+        { id: 'j10_1', time: '10:00 AM', title: 'Room Check-out', desc: 'Double-check all personal belongings, chargers, and towels before leaving.', silent: false, iso: '2027-01-10T10:00:00' },
+        { id: 'j10_2', time: '10:00 AM', title: 'Van Departure & Family Meetup', desc: "Meet with Ian's family after leaving Luxur. Note: Jaye, Shiena & Pam are excluded from family meetup. Food pauwi is KKB.", silent: false, iso: '2027-01-10T10:05:00' }
+      ]
+    };
+
+    const DEFAULT_STATE = {
+      eventId: 'ian-trixanne-2027',
+      eventTitle: 'Ian & Trixanne',
+      user: { name: '', role: 'Superadmin', status: 'Not checked in', points: 20 },
+      theme: 'day',
+      ceremonySilentMode: false,
+      alarmDisplayMode: 'fullscreen', // 'fullscreen' or 'banner'
+      musicMuted: false,
+      musicVolume: 35, // 0 to 100
+      simulateOffline: false,
+      activeDay: 'jan8',
+      alarmsEnabled: { j8_1: true, j9_1: true, j9_6: true, j10_1: true },
+      presets: { 1: null, 2: null },
+      sharedChecklist: [
+        { id: 's1', text: 'Confirm Van No. 1 seat (15 listed passengers only)', done: true },
+        { id: 's2', text: 'Charge phone & powerbank to 100% before Jan 8', done: false },
+        { id: 's3', text: 'Turn ON Ceremony Silent Mode at 1:30 PM on Jan 9', done: false },
+        { id: 's4', text: 'Double-check room belongings before 10:00 AM Jan 10', done: false }
+      ],
+      personalChecklist: [
+        { id: 'p1', text: 'Wedding Outfit / Gown / Barong & Shoes', done: false },
+        { id: 'p2', text: 'Towel & Swimwear (for Luxur pool)', done: false },
+        { id: 'p3', text: 'Phone Charger & Powerbank', done: false },
+        { id: 'p4', text: 'KKB Food Money (Jan 8 travel & Jan 10 pauwi)', done: false }
+      ],
+      teamMembers: [
+        { name: 'Trixanne', role: 'Bride', team: 'bride', status: 'Ready & Excited 💍', battery: 92, snoozes: 0, lastSeen: 'Just now' },
+        { name: 'Ian', role: 'Groom', team: 'groom', status: 'Ready ✅', battery: 88, snoozes: 0, lastSeen: '2m ago' },
+        { name: 'Benedict Ciego', role: 'Driver (NDL 3228)', team: 'van1', status: 'Van Ready 🚐', battery: 95, snoozes: 0, lastSeen: '5m ago' },
+        { name: 'Ken Zeimon', role: 'Van No. 1', team: 'van1', status: 'Packing 🎒', battery: 74, snoozes: 1, lastSeen: '10m ago' },
+        { name: 'Criz', role: 'Van No. 1', team: 'van1', status: 'Ready ✅', battery: 81, snoozes: 0, lastSeen: '12m ago' },
+        { name: 'Drake', role: 'Van No. 1', team: 'van1', status: 'Charging phone 🔋', battery: 34, snoozes: 2, lastSeen: '15m ago' },
+        { name: 'Demi', role: 'Van No. 1', team: 'van1', status: 'Ready ✅', battery: 90, snoozes: 0, lastSeen: '8m ago' },
+        { name: 'Jaymark (Jaye)', role: 'Entourage', team: 'bride', status: 'Ready ✅', battery: 85, snoozes: 0, lastSeen: '18m ago' },
+        { name: 'Shiena', role: 'Entourage', team: 'bride', status: 'HMUA Prep 💄', battery: 79, snoozes: 0, lastSeen: '6m ago' },
+        { name: 'Pamela (Pam)', role: 'Entourage', team: 'bride', status: 'Ready ✅', battery: 83, snoozes: 0, lastSeen: '9m ago' }
+      ],
+      messages: [
+        { id: 'm1', sender: 'Trixanne (Bride)', text: 'Everyone, please be on time sa Jan 8, 11:00 AM pickup! ❤️', time: '09:00 AM', likes: 5, synced: true },
+        { id: 'm2', sender: 'Benedict Ciego (Driver)', text: 'Copy po! White Toyota Hi-Ace NDL 3228 ready sa Dutong Compound.', time: '09:05 AM', likes: 4, synced: true }
+      ],
+      logs: [
+        { time: '09:00 AM', text: 'System initialized for Ian & Trixanne Wedding (Jan 8–10, 2027).' }
+      ]
+    };
+
+    let state = loadState();
+    let currentTeamFilter = 'all';
+    let lastCapturedGps = '';
+    let calcExpr = '';
+    let alarmAudioInterval = null;
+
+    // Background Wedding Music State (100% Offline Web Audio API Melody)
+    let bgmCtx = null;
+    let bgmMasterGain = null;
+    let bgmLoopTimer = null;
+    let bgmNoteIndex = 0;
+    let bgmStarted = false;
+
+    // Gentle romantic Canon-in-D inspired wedding music box notes (Hz)
+    const WEDDING_MELODY_HZ = [
+      523.25, 659.25, 783.99, 659.25, // C5 E5 G5 E5
+      493.88, 587.33, 783.99, 587.33, // B4 D5 G5 D5
+      440.00, 523.25, 659.25, 523.25, // A4 C5 E5 C5
+      392.00, 493.88, 587.33, 493.88, // G4 B4 D5 B4
+      349.23, 440.00, 523.25, 440.00, // F4 A4 C5 A4
+      329.63, 392.00, 523.25, 392.00, // E4 G4 C5 G4
+      349.23, 440.00, 523.25, 440.00, // F4 A4 C5 A4
+      392.00, 493.88, 587.33, 783.99  // G4 B4 D5 G5
+    ];
+
+    // =========================================================================
+    // 100% OFFLINE BACKGROUND WEDDING MUSIC ENGINE
+    // =========================================================================
+    function startBackgroundMusic() {
+      try {
+        if (!bgmCtx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          bgmCtx = new AudioCtx();
+          bgmMasterGain = bgmCtx.createGain();
+          bgmMasterGain.connect(bgmCtx.destination);
+        }
+        if (bgmCtx.state === 'suspended') {
+          bgmCtx.resume();
+        }
+        updateBgmGain();
+
+        if (!bgmStarted) {
+          bgmStarted = true;
+          bgmLoopTimer = setInterval(playNextWeddingNote, 680);
+        }
+      } catch (err) {
+        // Browser may wait for first tap before unlocking audio
+      }
+    }
+
+    function playNextWeddingNote() {
+      if (!bgmCtx || !bgmMasterGain) return;
+      if (state.musicMuted || state.ceremonySilentMode || state.musicVolume <= 0) return;
+      if (bgmCtx.state === 'suspended') return;
+
+      const freq = WEDDING_MELODY_HZ[bgmNoteIndex % WEDDING_MELODY_HZ.length];
+      bgmNoteIndex++;
+
+      const now = bgmCtx.currentTime;
+      const osc = bgmCtx.createOscillator();
+      const noteGain = bgmCtx.createGain();
+
+      // Soft warm triangle wave for music-box / harp wedding tone
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+
+      noteGain.gain.setValueAtTime(0.0001, now);
+      noteGain.gain.exponentialRampToValueAtTime(0.18, now + 0.06);
+      noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.15);
+
+      osc.connect(noteGain);
+      noteGain.connect(bgmMasterGain);
+
+      osc.start(now);
+      osc.stop(now + 1.2);
+    }
+
+    function updateBgmGain() {
+      if (!bgmMasterGain || !bgmCtx) return;
+      const effectiveVol = (state.musicMuted || state.ceremonySilentMode) ? 0 : (state.musicVolume / 100) * 0.6;
+      bgmMasterGain.gain.setTargetAtTime(effectiveVol, bgmCtx.currentTime, 0.08);
+    }
+
+    function toggleMusicMute() {
+      startBackgroundMusic();
+      state.musicMuted = !state.musicMuted;
+      saveState();
+      updateBgmGain();
+      renderMusicControls();
+      showToast(state.musicMuted ? '🔇 Wedding Music Muted' : `🎵 Wedding Music Playing (${state.musicVolume}%)`, 'info');
+    }
+
+    function setMusicVolume(val) {
+      startBackgroundMusic();
+      state.musicVolume = Number(val);
+      if (state.musicVolume > 0 && state.musicMuted) {
+        state.musicMuted = false;
+      }
+      saveState();
+      updateBgmGain();
+      renderMusicControls();
+    }
+
+    function renderMusicControls() {
+      const isQuiet = state.musicMuted || state.ceremonySilentMode || state.musicVolume === 0;
+      const headerIcon = document.getElementById('header-music-icon');
+      const muteBtn = document.getElementById('settings-music-mute-btn');
+      const slider = document.getElementById('music-volume-slider');
+      const volLabel = document.getElementById('music-volume-label');
+
+      if (headerIcon) headerIcon.textContent = isQuiet ? '🔇' : '🎵';
+      if (muteBtn) muteBtn.textContent = state.musicMuted ? 'Unmute' : 'Mute';
+      if (slider) slider.value = state.musicVolume;
+      if (volLabel) volLabel.textContent = `${state.musicVolume}%`;
+    }
+
+    // =========================================================================
+    // STANDALONE OFFLINE DETECTION & CHAT AUTO-SYNC QUEUE
+    // =========================================================================
+    function isAppOnline() {
+      return navigator.onLine && !state.simulateOffline;
+    }
+
+    function toggleSimulateOffline() {
+      state.simulateOffline = !state.simulateOffline;
+      saveState();
+      updateNetworkStatusUI();
+      if (isAppOnline()) {
+        syncQueuedMessages();
+      } else {
+        showToast('📴 Offline Mode Simulated — Alarms & Checklists still work 100%!', 'warn');
+      }
+    }
+
+    function syncQueuedMessages() {
+      let syncedCount = 0;
+      state.messages.forEach(m => {
+        if (m.synced === false) {
+          m.synced = true;
+          syncedCount++;
+        }
+      });
+      if (syncedCount > 0) {
+        saveState();
+        renderChat();
+        addLog(`📶 Signal returned: Auto-synced ${syncedCount} offline chat message(s).`);
+        showToast(`📶 Back Online! Auto-synced ${syncedCount} queued message(s).`, 'success');
+      }
+    }
+
+    function updateNetworkStatusUI() {
+      const online = isAppOnline();
+      const bar = document.getElementById('network-status-bar');
+      const text = document.getElementById('network-status-text');
+      const badge = document.getElementById('network-chat-badge');
+      const offlineNotice = document.getElementById('chat-offline-notice');
+      const simBtn = document.getElementById('btn-sim-offline');
+
+      if (online) {
+        bar.className = 'mt-2 px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center justify-between transition-all bg-emerald-100 text-emerald-900';
+        text.textContent = '🟢 Standalone Active • Alarms & Checklists work offline';
+        badge.textContent = '📶 Chat Online';
+        if (offlineNotice) offlineNotice.classList.add('hidden');
+      } else {
+        bar.className = 'mt-2 px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center justify-between transition-all bg-amber-100 text-amber-900';
+        text.textContent = '📴 Offline Mode • Local Alarms & Checklists Running!';
+        badge.textContent = '⏳ Chat Queued';
+        if (offlineNotice) offlineNotice.classList.remove('hidden');
+      }
+
+      if (simBtn) {
+        simBtn.textContent = state.simulateOffline ? '📶 Go Back Online' : '📴 Test Offline Mode';
+      }
+    }
+
+    // =========================================================================
+    // STATE PERSISTENCE (Safe LocalStorage with Error Handling)
+    // =========================================================================
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+      } catch (err) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn('Could not save state:', err);
+      }
+    }
+
+    function getTimestamp() {
+      return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function addLog(text) {
+      state.logs.unshift({ time: getTimestamp(), text });
+      if (state.logs.length > 40) state.logs.pop();
+      saveState();
+      renderAdminLogs();
+    }
+
+    // =========================================================================
+    // TOAST NOTIFICATIONS (Zero alert() / confirm())
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        info: 'bg-slate-900 text-white',
+        success: 'bg-emerald-600 text-white',
+        warn: 'bg-amber-500 text-slate-950',
+        danger: 'bg-rose-600 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `px-4 py-2.5 rounded-xl text-xs font-bold shadow-lg text-center transition-all ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    // =========================================================================
+    // NAVIGATION & THEME
+    // =========================================================================
+    function switchTab(tabName) {
+      ['schedule', 'checklists', 'team', 'tools'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+        const navBtn = document.getElementById(`nav-${t}`);
+        if (t === tabName) {
+          navBtn.style.backgroundColor = 'var(--bg-soft)';
+          navBtn.style.color = 'var(--accent-secondary)';
+        } else {
+          navBtn.style.backgroundColor = 'transparent';
+          navBtn.style.color = 'var(--text-muted)';
+        }
+      });
+    }
+
+    function setTheme(themeName) {
+      state.theme = themeName;
+      document.documentElement.setAttribute('data-theme', themeName === 'day' ? '' : themeName);
+      saveState();
+      showToast(`Theme changed to ${themeName.toUpperCase()}`, 'info');
+    }
+
+    // =========================================================================
+    // ONBOARDING & RBAC
+    // =========================================================================
+    function openOnboardingModal() {
+      document.getElementById('onboard-name').value = state.user.name || '';
+      document.getElementById('onboard-role').value = state.user.role || 'Superadmin';
+      document.getElementById('onboarding-modal').classList.remove('hidden');
+    }
+
+    function quickFillName(name, role) {
+      document.getElementById('onboard-name').value = name;
+      document.getElementById('onboard-role').value = role;
+    }
+
+    function saveOnboarding() {
+      const name = document.getElementById('onboard-name').value.trim();
+      const role = document.getElementById('onboard-role').value;
+      if (!name) {
+        showToast('Please enter your name first!', 'warn');
+        return;
+      }
+      state.user.name = name;
+      state.user.role = role;
+      saveState();
+      document.getElementById('onboarding-modal').classList.add('hidden');
+      addLog(`${name} (${role}) joined the app.`);
+      renderAll();
+      showToast(`Welcome, ${name}!`, 'success');
+    }
+
+    // =========================================================================
+    // CEREMONY SILENT MODE & DUAL ALARM ENGINE
+    // =========================================================================
+    function toggleCeremonySilentMode() {
+      state.ceremonySilentMode = !state.ceremonySilentMode;
+      saveState();
+      updateBgmGain();
+      renderHeader();
+      renderMusicControls();
+      addLog(`Ceremony Silent Mode turned ${state.ceremonySilentMode ? 'ON' : 'OFF'}.`);
+      showToast(
+        state.ceremonySilentMode
+          ? '🤫 Ceremony Silent Mode ON — Music muted & quiet visual alerts only'
+          : '🔔 Sound Mode ON — Alarms & music active',
+        state.ceremonySilentMode ? 'warn' : 'success'
+      );
+    }
+
+    function toggleAlarmDisplayMode() {
+      state.alarmDisplayMode = state.alarmDisplayMode === 'fullscreen' ? 'banner' : 'fullscreen';
+      saveState();
+      renderSettings();
+      showToast(`Alarm Mode: ${state.alarmDisplayMode === 'fullscreen' ? 'Full-Screen Overlay' : 'Quiet Banner'}`, 'info');
+    }
+
+    function playGentleChime() {
+      if (state.ceremonySilentMode) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
+        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.18); // A5
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.6);
+      } catch (e) {
+        // Ignore if browser blocks audio before gesture
+      }
+    }
+
+    function triggerAlarmOverlay(title, subtitle, forceOverlay = false) {
+      if (state.alarmDisplayMode === 'banner' && !forceOverlay) {
+        showToast(`⏰ ${title} — ${subtitle}`, 'warn');
+        if (!state.ceremonySilentMode) playGentleChime();
+        return;
+      }
+
+      document.getElementById('alarm-title').textContent = title;
+      document.getElementById('alarm-subtitle').textContent = subtitle;
+      document.getElementById('alarm-live-clock').textContent = getTimestamp();
+      document.getElementById('alarm-remark-input').value = '';
+      document.getElementById('alarm-silent-tag').classList.toggle('hidden', !state.ceremonySilentMode);
+      document.getElementById('alarm-overlay').classList.remove('hidden');
+
+      if (!state.ceremonySilentMode) {
+        playGentleChime();
+        clearInterval(alarmAudioInterval);
+        alarmAudioInterval = setInterval(playGentleChime, 2200);
+      }
+    }
+
+    function stopAlarmSound() {
+      clearInterval(alarmAudioInterval);
+      document.getElementById('alarm-overlay').classList.add('hidden');
+    }
+
+    function handleAlarmSnooze(mins) {
+      const remark = document.getElementById('alarm-remark-input').value.trim();
+      stopAlarmSound();
+      const userName = state.user.name || 'Guest';
+      addLog(`😴 ${userName} SNOOZED alarm (${mins}m)${remark ? ` — "${remark}"` : ''}`);
+      updateMyTeamRecord('Snoozed 😴', true);
+      showToast(`Snoozed for ${mins} mins. Logged for Bride/Groom.`, 'warn');
+    }
+
+    function handleAlarmDismiss() {
+      const remark = document.getElementById('alarm-remark-input').value.trim();
+      stopAlarmSound();
+      const userName = state.user.name || 'Guest';
+      state.user.points += 10;
+      addLog(`✅ ${userName} DISMISSED alarm (+10 pts)${remark ? ` — "${remark}"` : ''}`);
+      updateMyTeamRecord(remark ? `Awake: ${remark}` : 'Awake & Ready ✅', false);
+      saveState();
+      renderHeader();
+      showToast('Awesome! +10 points for being on time! 🎉', 'success');
+    }
+
+    // =========================================================================
+    // SCHEDULE, CHECK-IN & COUNTDOWN
+    // =========================================================================
+    function selectDay(dayKey) {
+      state.activeDay = dayKey;
+      saveState();
+      renderSchedule();
+    }
+
+    function toggleItemAlarm(itemId) {
+      state.alarmsEnabled[itemId] = !state.alarmsEnabled[itemId];
+      saveState();
+      renderSchedule();
+      showToast(state.alarmsEnabled[itemId] ? '⏰ Alarm enabled for this event' : '🔕 Alarm turned off', 'info');
+    }
+
+    function quickCheckIn(statusText, pts) {
+      state.user.status = statusText;
+      state.user.points += pts;
+      updateMyTeamRecord(statusText, false);
+      addLog(`📍 ${state.user.name || 'Guest'} checked in: ${statusText}`);
+      saveState();
+      renderAll();
+      showToast(`Status updated: ${statusText} (+${pts} pts)`, 'success');
+    }
+
+    function updateMyTeamRecord(statusText, incrementSnooze) {
+      const myName = state.user.name || 'Guest';
+      let existing = state.teamMembers.find(m => m.name.toLowerCase() === myName.toLowerCase());
+      if (!existing) {
+        existing = { name: myName, role: state.user.role, team: 'van1', status: statusText, battery: 90, snoozes: 0, lastSeen: 'Just now' };
+        state.teamMembers.unshift(existing);
+      } else {
+        existing.status = statusText;
+        existing.lastSeen = 'Just now';
+        if (incrementSnooze) existing.snoozes = (existing.snoozes || 0) + 1;
+      }
+      saveState();
+      renderTeam();
+    }
+
+    function updateCountdown() {
+      // Target: Jan 8, 2027 11:00 AM (Van Pickup)
+      const target = new Date('2027-01-08T11:00:00').getTime();
+      const now = Date.now();
+      const diff = Math.max(0, target - now);
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const m = Math.floor((diff / (1000 * 60)) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+
+      document.getElementById('cd-days').textContent = String(d).padStart(2, '0');
+      document.getElementById('cd-hours').textContent = String(h).padStart(2, '0');
+      document.getElementById('cd-mins').textContent = String(m).padStart(2, '0');
+      document.getElementById('cd-secs').textContent = String(s).padStart(2, '0');
+    }
+
+    // =========================================================================
+    // CHECKLISTS
+    // =========================================================================
+    function toggleChecklist(listType, id) {
+      const list = listType === 'shared' ? state.sharedChecklist : state.personalChecklist;
+      const item = list.find(i => i.id === id);
+      if (item) {
+        item.done = !item.done;
+        if (item.done) state.user.points += 5;
+        saveState();
+        renderChecklists();
+        renderHeader();
+      }
+    }
+
+    function addSharedTask() {
+      const input = document.getElementById('new-shared-task');
+      const text = input.value.trim();
+      if (!text) return;
+      state.sharedChecklist.push({ id: 's_' + Date.now(), text, done: false });
+      input.value = '';
+      addLog(`💍 ${state.user.name || 'Bride/Admin'} added group task: "${text}"`);
+      saveState();
+      renderChecklists();
+      showToast('Added to Wedding Group Checklist!', 'success');
+    }
+
+    function addPersonalTask() {
+      const input = document.getElementById('new-personal-task');
+      const text = input.value.trim();
+      if (!text) return;
+      state.personalChecklist.push({ id: 'p_' + Date.now(), text, done: false });
+      input.value = '';
+      saveState();
+      renderChecklists();
+      showToast('Added to your personal list!', 'success');
+    }
+
+    // =========================================================================
+    // TEAM MONITOR & GROUP CHAT
+    // =========================================================================
+    function filterTeam(filterKey) {
+      currentTeamFilter = filterKey;
+      ['all', 'bride', 'groom', 'van1'].forEach(k => {
+        const btn = document.getElementById(`filter-${k}`);
+        if (k === filterKey) {
+          btn.className = 'px-3 py-1 rounded-full text-xs font-bold shrink-0 bg-slate-800 text-white';
+        } else {
+          btn.className = 'px-3 py-1 rounded-full text-xs font-bold shrink-0 soft-box';
+        }
+      });
+      renderTeam();
+    }
+
+    function sendChatMessage(customText = null) {
+      const input = document.getElementById('chat-input');
+      const text = customText || input.value.trim();
+      if (!text) return;
+      const onlineNow = isAppOnline();
+      state.messages.push({
+        id: 'm_' + Date.now(),
+        sender: `${state.user.name || 'Guest'} (${state.user.role})`,
+        text,
+        time: getTimestamp(),
+        likes: 0,
+        synced: onlineNow
+      });
+      if (!customText) input.value = '';
+      saveState();
+      renderChat();
+      const chatBox = document.getElementById('chat-messages');
+      chatBox.scrollTop = chatBox.scrollHeight;
+      if (!onlineNow) {
+        showToast('⏳ Offline: Message saved locally. Will auto-sync when online!', 'warn');
+      }
+    }
+
+    function insertMention(tag) {
+      const input = document.getElementById('chat-input');
+      input.value = tag + input.value;
+      input.focus();
+    }
+
+    function shareGpsInChat() {
+      if (!navigator.geolocation) {
+        sendChatMessage('📍 Sharing my location (GPS not supported on this browser)');
+        return;
+      }
+      showToast('Getting your GPS location...', 'info');
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const lat = pos.coords.latitude.toFixed(5);
+          const lng = pos.coords.longitude.toFixed(5);
+          sendChatMessage(`📍 My Live GPS: https://maps.google.com/?q=${lat},${lng}`);
+          showToast('GPS shared in chat!', 'success');
+        },
+        () => {
+          sendChatMessage('📍 On the way! (Enable GPS permission for exact pin)');
+        },
+        { timeout: 6000 }
+      );
+    }
+
+    // =========================================================================
+    // SELFIE + GPS MODAL
+    // =========================================================================
+    function openSelfieCheckInModal() {
+      document.getElementById('selfie-modal').classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function captureGPS() {
+      const statusEl = document.getElementById('selfie-gps-status');
+      if (!navigator.geolocation) {
+        statusEl.textContent = 'GPS unavailable on this device.';
+        return;
+      }
+      statusEl.textContent = 'Locating...';
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          lastCapturedGps = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
+          statusEl.textContent = `Pinned: ${lastCapturedGps} ✅`;
+        },
+        () => {
+          statusEl.textContent = 'Permission denied. You can still submit your selfie!';
+        }
+      );
+    }
+
+    function previewSelfie(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = document.getElementById('selfie-preview');
+        img.src = e.target.result;
+        img.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function submitSelfieCheckIn() {
+      const gpsNote = lastCapturedGps ? ` @ GPS (${lastCapturedGps})` : '';
+      quickCheckIn(`Selfie Checked In 🤳${gpsNote}`, 25);
+      sendChatMessage(`🤳 Just completed Selfie Attendance${gpsNote}!`);
+      closeModal('selfie-modal');
+    }
+
+    // =========================================================================
+    // PRESETS, BATTERY, CALCULATOR & ADMIN TOOLS
+    // =========================================================================
+    function savePreset(slot) {
+      state.presets[slot] = {
+        theme: state.theme,
+        ceremonySilentMode: state.ceremonySilentMode,
+        alarmDisplayMode: state.alarmDisplayMode,
+        musicMuted: state.musicMuted,
+        musicVolume: state.musicVolume
+      };
+      saveState();
+      showToast(`Saved current settings to Preset ${slot}!`, 'success');
+    }
+
+    function loadPreset(slot) {
+      const p = state.presets[slot];
+      if (!p) {
+        showToast(`Preset ${slot} is empty. Tap Save first.`, 'warn');
+        return;
+      }
+      state.theme = p.theme;
+      state.ceremonySilentMode = p.ceremonySilentMode;
+      state.alarmDisplayMode = p.alarmDisplayMode;
+      if (typeof p.musicMuted === 'boolean') state.musicMuted = p.musicMuted;
+      if (typeof p.musicVolume === 'number') state.musicVolume = p.musicVolume;
+      saveState();
+      updateBgmGain();
+      document.documentElement.setAttribute('data-theme', state.theme === 'day' ? '' : state.theme);
+      renderAll();
+      showToast(`Loaded Preset ${slot}!`, 'success');
+    }
+
+    function initBatteryMonitor() {
+      try {
+        if ('getBattery' in navigator) {
+          navigator.getBattery().then(battery => {
+            const update = () => {
+              const pct = Math.round(battery.level * 100);
+              document.getElementById('battery-level').textContent = pct + '%';
+              document.getElementById('battery-icon').textContent = battery.charging ? '⚡' : (pct <= 25 ? '🪫' : '🔋');
+              if (pct <= 20 && !battery.charging) {
+                showToast(`🪫 Low Battery (${pct}%)! Please charge your phone before the event!`, 'danger');
+              }
+            };
+            update();
+            battery.addEventListener('levelchange', update);
+            battery.addEventListener('chargingchange', update);
+          });
+        } else {
+          document.getElementById('battery-level').textContent = 'OK';
+        }
+      } catch (e) {
+        document.getElementById('battery-level').textContent = 'OK';
+      }
+    }
+
+    function openBatteryInfo() {
+      showToast('🔋 Tip: Charge your phone to 100% before 11:00 AM pickup & bring a powerbank!', 'info');
+    }
+
+    function simulateLowBattery() {
+      showToast('🪫 LOW BATTERY ALERT (15%) — Plug in your powerbank so you don’t miss alarms!', 'danger');
+    }
+
+    function sendManualNudge() {
+      const msg = '📣 NUDGE FROM BRIDE/ADMIN: Everyone please check your schedule & update your status now!';
+      sendChatMessage(msg);
+      addLog('Admin sent a manual group nudge.');
+      showToast('Group nudge sent to chat!', 'success');
+    }
+
+    function openCalculatorModal() {
+      document.getElementById('calc-modal').classList.remove('hidden');
+    }
+
+    function calcInput(val) {
+      const display = document.getElementById('calc-display');
+      if (val === 'C') {
+        calcExpr = '';
+        display.textContent = '0';
+      } else if (val === 'DEL') {
+        calcExpr = calcExpr.slice(0, -1);
+        display.textContent = calcExpr || '0';
+      } else if (val === '=') {
+        try {
+          // Safe basic arithmetic evaluation
+          if (/^[0-9+\-*/.() ]+$/.test(calcExpr)) {
+            const res = Function('"use strict";return (' + calcExpr + ')')();
+            calcExpr = String(Number(res.toFixed(4)));
+            display.textContent = calcExpr;
+          }
+        } catch {
+          display.textContent = 'Error';
+          calcExpr = '';
+        }
+      } else {
+        calcExpr += val;
+        display.textContent = calcExpr;
+      }
+    }
+
+    function openReuseModal() {
+      document.getElementById('reuse-event-id').value = state.eventId;
+      document.getElementById('reuse-event-title').value = state.eventTitle;
+      document.getElementById('reuse-modal').classList.remove('hidden');
+    }
+
+    function saveReuseConfig() {
+      const id = document.getElementById('reuse-event-id').value.trim();
+      const title = document.getElementById('reuse-event-title').value.trim();
+      if (id) state.eventId = id;
+      if (title) state.eventTitle = title;
+      saveState();
+      closeModal('reuse-modal');
+      renderHeader();
+      showToast(`Event updated to "${state.eventTitle}"!`, 'success');
+    }
+
+    // =========================================================================
+    // RENDER FUNCTIONS
+    // =========================================================================
+    function renderHeader() {
+      document.getElementById('header-event-title').textContent = state.eventTitle;
+      document.getElementById('header-user-badge').textContent = state.user.name ? `${state.user.name} (${state.user.role})` : 'Tap Tools to Set Name';
+      document.getElementById('header-points').textContent = `${state.user.points} pts`;
+      document.getElementById('my-current-status').textContent = state.user.status;
+
+      const silentBtn = document.getElementById('silent-mode-btn');
+      const silentBanner = document.getElementById('silent-banner');
+      if (state.ceremonySilentMode) {
+        silentBtn.className = 'px-2.5 py-1 rounded-full text-xs font-bold flex items-center gap-1 bg-rose-600 text-white border-rose-600';
+        document.getElementById('silent-mode-icon').textContent = '🤫';
+        document.getElementById('silent-mode-label').textContent = 'Silent';
+        silentBanner.classList.remove('hidden');
+      } else {
+        silentBtn.className = 'px-2.5 py-1 rounded-full text-xs font-bold flex items-center gap-1 soft-box border-transparent';
+        document.getElementById('silent-mode-icon').textContent = '🔔';
+        document.getElementById('silent-mode-label').textContent = 'Sound';
+        silentBanner.classList.add('hidden');
+      }
+    }
+
+    function renderSchedule() {
+      const dayStyles = {
+        jan8: { active: 'bg-[#1a2b4c] text-white border-[#1a2b4c]', inactive: 'soft-box border-transparent' },
+        jan9: { active: 'bg-[#b84a62] text-white border-[#b84a62]', inactive: 'soft-box border-transparent' },
+        jan10: { active: 'bg-[#2f6838] text-white border-[#2f6838]', inactive: 'soft-box border-transparent' }
+      };
+
+      ['jan8', 'jan9', 'jan10'].forEach(d => {
+        const btn = document.getElementById(`day-btn-${d}`);
+        btn.className = `py-2.5 px-2 rounded-xl text-xs font-bold border-2 transition text-center ${state.activeDay === d ? dayStyles[d].active : dayStyles[d].inactive}`;
+      });
+
+      const listEl = document.getElementById('itinerary-list');
+      const items = ITINERARY_DATA[state.activeDay] || [];
+      listEl.innerHTML = items.map(item => {
+        const isOn = !!state.alarmsEnabled[item.id];
+        return `
+          <div class="card p-3.5 flex items-start justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold text-white" style="background-color: ${state.activeDay === 'jan9' ? '#b84a62' : state.activeDay === 'jan10' ? '#2f6838' : '#1a2b4c'};">
+                  ${item.time}
+                </span>
+                ${item.silent ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-100 text-rose-800">🤫 Silent Zone</span>' : ''}
+              </div>
+              <div class="font-bold text-sm leading-snug">${item.title}</div>
+              <div class="text-xs text-muted leading-relaxed">${item.desc}</div>
+            </div>
+            <div class="flex flex-col items-end gap-1.5 shrink-0">
+              <button onclick="toggleItemAlarm('${item.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition ${isOn ? 'bg-amber-400 text-slate-950' : 'soft-box text-muted'}">
+                ${isOn ? '⏰ ON' : '🔕 Off'}
+              </button>
+              <button onclick="triggerAlarmOverlay('${item.title.replace(/'/g, "\\'")}', '${item.time} • ${item.desc.slice(0, 45).replace(/'/g, "\\'")}', false)" class="text-[10px] font-bold underline text-muted">
+                Preview
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderChecklists() {
+      const renderItems = (list, type) => list.map(item => `
+        <label class="flex items-center gap-2.5 p-2.5 rounded-xl soft-box cursor-pointer">
+          <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleChecklist('${type}', '${item.id}')" class="w-4 h-4 accent-rose-600 rounded" />
+          <span class="text-xs font-medium ${item.done ? 'line-through text-muted' : ''}">${item.text}</span>
+        </label>
+      `).join('');
+
+      document.getElementById('shared-checklist-items').innerHTML = renderItems(state.sharedChecklist, 'shared');
+      document.getElementById('personal-checklist-items').innerHTML = renderItems(state.personalChecklist, 'personal');
+
+      const all = [...state.sharedChecklist, ...state.personalChecklist];
+      const done = all.filter(i => i.done).length;
+      const pct = all.length ? Math.round((done / all.length) * 100) : 0;
+      document.getElementById('quest-progress-text').textContent = `${pct}% Complete`;
+      document.getElementById('quest-progress-bar').style.width = `${pct}%`;
+
+      // RBAC: Only Bride, Groom, or Superadmin can add to shared checklist
+      const canEditShared = ['Superadmin', 'Bride', 'Groom'].includes(state.user.role);
+      document.getElementById('bride-add-checklist-box').classList.toggle('hidden', !canEditShared);
+    }
+
+    function renderTeam() {
+      const filtered = state.teamMembers.filter(m => currentTeamFilter === 'all' || m.team === currentTeamFilter);
+      document.getElementById('active-count-badge').textContent = `${filtered.length} Active`;
+      document.getElementById('team-member-list').innerHTML = filtered.map(m => `
+        <div class="soft-box p-2.5 flex items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <div class="font-bold truncate">${m.name} <span class="font-normal text-muted">• ${m.role}</span></div>
+            <div class="text-[11px] font-semibold text-emerald-700">${m.status}</div>
+          </div>
+          <div class="text-right shrink-0 text-[11px]">
+            <div class="${m.battery <= 35 ? 'text-rose-600 font-bold' : 'text-muted'}">🔋 ${m.battery}%</div>
+            <div class="text-muted">${m.snoozes > 0 ? `😴 ${m.snoozes} snooze` : m.lastSeen}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderChat() {
+      document.getElementById('chat-messages').innerHTML = state.messages.map(m => `
+        <div class="soft-box p-2.5 space-y-1 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold">${m.sender}</span>
+            <span class="text-[10px] text-muted">${m.time} • ${m.synced === false ? '<span class="text-amber-600 font-bold">⏳ Queued</span>' : '<span class="text-emerald-600 font-bold">✓ Synced</span>'}</span>
+          </div>
+          <div class="leading-relaxed break-words">${m.text}</div>
+          <div class="flex justify-end">
+            <button onclick="likeMessage('${m.id}')" class="px-2 py-0.5 rounded-full bg-white/70 text-rose-600 text-[11px] font-bold">
+              ❤️ ${m.likes || 0}
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderSettings() {
+      document.getElementById('settings-profile-name').textContent = state.user.name || 'Not set';
+      document.getElementById('settings-profile-role').textContent = state.user.role;
+      document.getElementById('alarm-mode-toggle').textContent = state.alarmDisplayMode === 'fullscreen' ? 'Full-Screen' : 'Quiet Banner';
+
+      const isAdminOrCouple = ['Superadmin', 'Bride', 'Groom'].includes(state.user.role);
+      document.getElementById('admin-panel').classList.toggle('hidden', !isAdminOrCouple);
+    }
+
+    function renderAdminLogs() {
+      document.getElementById('admin-logs-list').innerHTML = state.logs.map(l => `
+        <div class="border-b pb-1" style="border-color: var(--border-soft);">
+          <span class="font-mono text-muted">[${l.time}]</span> ${l.text}
+        </div>
+      `).join('');
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderMusicControls();
+      updateNetworkStatusUI();
+      renderSchedule();
+      renderChecklists();
+      renderTeam();
+      renderChat();
+      renderSettings();
+      renderAdminLogs();
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    function hideSplashScreen() {
+      const splash = document.getElementById('splash-screen');
+      if (splash) splash.classList.add('splash-hidden');
+      // Start gentle wedding background music on splash tap
+      startBackgroundMusic();
+    }
+
+    (function init() {
+      document.documentElement.setAttribute('data-theme', state.theme === 'day' ? '' : state.theme);
+      switchTab('schedule');
+      renderAll();
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+      initBatteryMonitor();
+
+      // Unlock & start background wedding music on the first tap anywhere in the app
+      const unlockAudioOnce = () => {
+        startBackgroundMusic();
+        document.removeEventListener('pointerdown', unlockAudioOnce);
+      };
+      document.addEventListener('pointerdown', unlockAudioOnce);
+
+      // Listen for real phone online/offline transitions
+      window.addEventListener('online', () => {
+        updateNetworkStatusUI();
+        if (isAppOnline()) syncQueuedMessages();
+      });
+      window.addEventListener('offline', () => {
+        updateNetworkStatusUI();
+        showToast('📴 Signal lost — Local Alarms & Checklists still active!', 'warn');
+      });
+
+      // Auto-hide the Wedding Splash Screen after 1.8 seconds
+      setTimeout(() => {
+        const splash = document.getElementById('splash-screen');
+        if (splash) splash.classList.add('splash-hidden');
+        if (!state.user.name) {
+          openOnboardingModal();
+        }
+      }, 1800);
+    })();
+  </script>
+</body>
+</html>
