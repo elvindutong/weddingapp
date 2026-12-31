@@ -1,0 +1,84 @@
+... existing code ...
+      # 4. Wrap index.html into a Capacitor Android project automatically
+      - name: Initialize Capacitor & Add Android
+        run: |
+          mkdir -p www assets
+          cp index.html www/index.html
+          npm init -y
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/splash-screen@6
+          npm install --save-dev @capacitor/assets
+          npx cap init "Ian & Trixanne Wedding" "com.iantrixanne.wedding" --web-dir www
+          npx cap add android
+
+      # 5. Auto-generate Native Android App Icon & Splash Screen PNGs
+      - name: Generate Wedding Icon & Splash Screen
+        run: |
+          sudo apt-get update && sudo apt-get install -y librsvg2-bin
+
+          cat << 'EOF' > assets/icon.svg
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+            <defs>
+              <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#1a2b4c" />
+                <stop offset="60%" stop-color="#283d6b" />
+                <stop offset="100%" stop-color="#8f2d47" />
+              </linearGradient>
+              <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fef3c7" />
+                <stop offset="50%" stop-color="#f5c558" />
+                <stop offset="100%" stop-color="#b47b1e" />
+              </linearGradient>
+            </defs>
+            <rect width="1024" height="1024" fill="url(#bg)" />
+            <rect x="64" y="64" width="896" height="896" rx="160" fill="none" stroke="url(#gold)" stroke-width="12" />
+            <circle cx="444" cy="330" r="95" fill="none" stroke="url(#gold)" stroke-width="24" />
+            <circle cx="580" cy="330" r="95" fill="none" stroke="url(#gold)" stroke-width="24" />
+            <text x="512" y="615" text-anchor="middle" font-family="serif" font-size="180" font-weight="bold" fill="#fdfaf5">I &amp; T</text>
+            <text x="512" y="755" text-anchor="middle" font-family="sans-serif" font-size="48" font-weight="bold" fill="#fde68a">JAN 8-10, 2027</text>
+            <text x="512" y="845" text-anchor="middle" font-family="sans-serif" font-size="38" font-weight="bold" fill="#ffffff">VAN NO. 1</text>
+          </svg>
+          EOF
+
+          cat << 'EOF' > assets/splash.svg
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2732 2732" width="2732" height="2732">
+            <defs>
+              <linearGradient id="sbg" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#1a2b4c" />
+                <stop offset="55%" stop-color="#283d6b" />
+                <stop offset="100%" stop-color="#8f2d47" />
+              </linearGradient>
+              <linearGradient id="sgold" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fef3c7" />
+                <stop offset="50%" stop-color="#f5c558" />
+                <stop offset="100%" stop-color="#b47b1e" />
+              </linearGradient>
+            </defs>
+            <rect width="2732" height="2732" fill="url(#sbg)" />
+            <circle cx="1296" cy="1120" r="110" fill="none" stroke="url(#sgold)" stroke-width="26" />
+            <circle cx="1436" cy="1120" r="110" fill="none" stroke="url(#sgold)" stroke-width="26" />
+            <text x="1366" y="1410" text-anchor="middle" font-family="serif" font-size="135" font-weight="bold" fill="#ffffff">Ian &amp; Trixanne</text>
+            <line x1="1140" y1="1475" x2="1592" y2="1475" stroke="url(#sgold)" stroke-width="8" />
+            <text x="1366" y="1565" text-anchor="middle" font-family="sans-serif" font-size="56" font-weight="bold" fill="#fde68a">JANUARY 8-10, 2027</text>
+            <text x="1366" y="1655" text-anchor="middle" font-family="sans-serif" font-size="44" font-weight="bold" fill="#ffffff">VAN NO. 1 ITINERARY</text>
+          </svg>
+          EOF
+
+          rsvg-convert -w 1024 -h 1024 assets/icon.svg -o assets/icon-only.png
+          rsvg-convert -w 2732 -h 2732 assets/splash.svg -o assets/splash.png
+          npx @capacitor/assets generate --android
+          npx cap sync android
+
+      # 6. Add Camera & GPS permissions to AndroidManifest.xml
+      - name: Enable GPS and Camera Permissions
+        run: |
+          sed -i '/<application/i \    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.CAMERA" />' android/app/src/main/AndroidManifest.xml
+
+      # 7. Compile the installable Android APK
+      - name: Compile Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      # 8. Save the finished APK so you can download it directly from GitHub
+... existing code ...
